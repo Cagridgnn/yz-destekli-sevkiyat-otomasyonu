@@ -9,6 +9,11 @@ namespace Lojistik.WPF.Views
         public ShipmentPlanningView()
         {
             InitializeComponent();
+
+            // Anahtar .env'den okunur; yoksa DevExpress'in varsayılan OpenStreetMap kaynağı kullanılır.
+            string mapTilerKey = Environment.GetEnvironmentVariable("MAPTILER_API_KEY");
+            if (!string.IsNullOrWhiteSpace(mapTilerKey))
+                osmProvider.TileUriTemplate = "https://api.maptiler.com/maps/streets-v2/{tileLevel}/{tileX}/{tileY}.png?key=" + mapTilerKey;
         }
 
         private void ExportPdf_Click(object sender, System.Windows.RoutedEventArgs e)

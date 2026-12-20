@@ -49,7 +49,7 @@
                 <dxlc:LayoutGroup Orientation="Vertical">
                     <dxm:MapControl CenterPoint="39,35" ZoomLevel="7">
                         <dxm:ImageLayer>
-                            <dxm:OpenStreetMapDataProvider x:Name="osmProvider" TileUriTemplate="https://api.maptiler.com/maps/streets-v2/{tileLevel}/{tileX}/{tileY}.png?key=KALDIRILDI"/>
+                            <dxm:OpenStreetMapDataProvider x:Name="osmProvider"/>
                         </dxm:ImageLayer>
                         <dxm:VectorLayer>
                             <dxm:ListSourceDataAdapter DataSource="{Binding MapItems}">
