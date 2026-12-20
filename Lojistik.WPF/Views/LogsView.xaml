@@ -1,0 +1,35 @@
+<UserControl x:Class="Lojistik.WPF.Views.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+             xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+             xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+             xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dx:DXMessageBoxService/>
+        <dxmvvm:EventToCommand EventName="Loaded" Command="{Binding OnLoadedCommand}"/>
+    </dxmvvm:Interaction.Behaviors>
+    
+    <Grid>
+        <dxlc:LayoutControl Orientation="Vertical">
+            <dxlc:LayoutGroup View="Group" Header="Sistem Logları" Orientation="Vertical">
+                <dxg:GridControl ItemsSource="{Binding Logs}">
+                    <dxg:GridControl.View>
+                        <dxg:TableView ShowGroupPanel="False" AllowEditing="False" NavigationStyle="Row" AutoWidth="True"/>
+                    </dxg:GridControl.View>
+                    <dxg:GridColumn FieldName="Tarih" Header="Tarih" Width="150">
+                        <dxg:GridColumn.EditSettings>
+                            <dxe:TextEditSettings DisplayFormat="g"/>
+                        </dxg:GridColumn.EditSettings>
+                    </dxg:GridColumn>
+                    <dxg:GridColumn FieldName="KullaniciAdi" Header="Kullanıcı" Width="150"/>
+                    <dxg:GridColumn FieldName="IslemTuru" Header="İşlem Türü" Width="100"/>
+                    <dxg:GridColumn FieldName="Aciklama" Header="Açıklama" Width="*" Binding="{Binding Mesaj}"/>
+                </dxg:GridControl>
+            </dxlc:LayoutGroup>
+        </dxlc:LayoutControl>
+    </Grid>
+</UserControl>

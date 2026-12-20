@@ -1,0 +1,60 @@
+<UserControl x:Class="Lojistik.WPF.Views.AIAnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+             xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+             xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+             xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels">
+    
+    <dxmvvm:Interaction.Behaviors>
+        <!-- <dx:DXMessageBoxService/> -->
+    </dxmvvm:Interaction.Behaviors>
+
+    <Grid>
+        <dxlc:LayoutControl Orientation="Vertical">
+            <dxlc:LayoutGroup Orientation="Horizontal" View="Group">
+                
+                <!-- Sol: Sevkiyat Listesi -->
+                <dxlc:LayoutGroup Orientation="Vertical" Width="400">
+                    <dxlc:LayoutItem Label="Analiz Edilecek Sevkiyatı Seçiniz:" LabelPosition="Top">
+                        <dxg:GridControl ItemsSource="{Binding Shipments}" SelectedItem="{Binding SelectedShipment}" Height="500">
+                            <dxg:GridControl.View>
+                                <dxg:TableView ShowGroupPanel="False" NavigationStyle="Row"/>
+                            </dxg:GridControl.View>
+                            <dxg:GridColumn FieldName="Musteri.Unvan" Header="Müşteri"/>
+                            <dxg:GridColumn FieldName="Arac.Plaka" Header="Araç"/>
+                            <dxg:GridColumn FieldName="TahminiVaris" Header="Varış"/>
+                        </dxg:GridControl>
+                    </dxlc:LayoutItem>
+                </dxlc:LayoutGroup>
+
+                <!-- Sağ: Analiz Paneli -->
+                <dxlc:LayoutGroup Orientation="Vertical" Margin="10,0,0,0">
+                    
+                    <dxlc:LayoutItem Label="Yapay Zeka Prompt:" LabelPosition="Top">
+                        <dxe:TextEdit Text="{Binding Prompt, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                      Height="60" VerticalContentAlignment="Top" TextWrapping="Wrap" AcceptsReturn="True"/>
+                    </dxlc:LayoutItem>
+
+                    <dxlc:LayoutItem HorizontalAlignment="Right">
+                        <dx:SimpleButton Content="ANALİZ ET" Command="{Binding AnalyzeCommand}" 
+                                         Glyph="{dx:DXImage 'SvgImages/Icon Builder/Actions_Question.svg'}"
+                                         IsEnabled="{Binding IsBusy, Converter={dxmvvm:BooleanNegationConverter}}"/>
+                    </dxlc:LayoutItem>
+                    
+                    <dxlc:LayoutItem Label="Analiz Sonucu:" LabelPosition="Top" VerticalAlignment="Stretch">
+                        <dxe:TextEdit Text="{Binding ResultText}" IsReadOnly="True" 
+                                      VerticalContentAlignment="Top" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                    </dxlc:LayoutItem>
+
+                </dxlc:LayoutGroup>
+                
+            </dxlc:LayoutGroup>
+        </dxlc:LayoutControl>
+        
+        <!-- Loading Indicator -->
+        <dx:WaitIndicator DeferedVisibility="{Binding IsBusy}" Content="Analiz Yapılıyor..."/>
+    </Grid>
+</UserControl>

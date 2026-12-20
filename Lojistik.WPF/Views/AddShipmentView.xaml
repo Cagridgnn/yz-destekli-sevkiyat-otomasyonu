@@ -1,0 +1,87 @@
+<dx:ThemedWindow x:Class="Lojistik.WPF.Views.AddShipmentView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+        xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+        xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+        xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+        xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels"
+        Title="Yeni Sevkiyat Ekle" Height="600" Width="500"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:CurrentWindowService/>
+        <dx:DXMessageBoxService/>
+    </dxmvvm:Interaction.Behaviors>
+
+    <Grid>
+        <dxlc:LayoutControl Orientation="Vertical" Padding="20">
+            <dxlc:LayoutGroup Orientation="Vertical" View="Group">
+                
+                <dxlc:LayoutItem Label="Müşteri:" LabelPosition="Top">
+                    <dxe:ComboBoxEdit ItemsSource="{Binding Customers}" 
+                                      EditValue="{Binding SelectedCustomer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      IsTextEditable="False">
+                        <dxe:ComboBoxEdit.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Unvan}" FontWeight="Bold" Width="150"/>
+                                    <TextBlock Text="{Binding MesafeKm, StringFormat='Mesafe: {0} km'}" Margin="10,0" FontStyle="Italic"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxe:ComboBoxEdit.ItemTemplate>
+                    </dxe:ComboBoxEdit>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Yük Cinsi:" LabelPosition="Top">
+                    <dxe:TextEdit Text="{Binding CargoType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Miktar (Kg):" LabelPosition="Top">
+                    <dxe:SpinEdit EditValue="{Binding CargoAmount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                  MinValue="0" MaxValue="100000"/>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Araç:" LabelPosition="Top">
+                    <dxe:ComboBoxEdit ItemsSource="{Binding Vehicles}" 
+                                      EditValue="{Binding SelectedVehicle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      IsTextEditable="False">
+                        <dxe:ComboBoxEdit.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Plaka}" FontWeight="Bold" Width="100"/>
+                                    <TextBlock Text="{Binding MarkaModel}" Width="150" Margin="5,0"/>
+                                    <TextBlock Text="{Binding KapasiteKg, StringFormat='Kapasite: {0} kg'}" Margin="5,0"/>
+                                    <TextBlock Text="{Binding Durum}" FontStyle="Italic"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </dxe:ComboBoxEdit.ItemTemplate>
+                    </dxe:ComboBoxEdit>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Şoför:" LabelPosition="Top">
+                    <dxe:ComboBoxEdit ItemsSource="{Binding Drivers}" 
+                                      DisplayMember="AdSoyad" 
+                                      EditValue="{Binding SelectedDriver, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      IsTextEditable="False"/>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Çıkış Tarihi:" LabelPosition="Top">
+                    <dxe:DateEdit DateTime="{Binding DepartureDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                  Mask="g" MaskUseAsDisplayFormat="True"/>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Tahmini Varış:" LabelPosition="Top">
+                    <dxe:DateEdit DateTime="{Binding ArrivalDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                  Mask="g" MaskUseAsDisplayFormat="True"/>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutGroup Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                    <dx:SimpleButton Content="KAYDET" Command="{Binding SaveCommand}" Width="100" Margin="0,0,10,0"/>
+                    <dx:SimpleButton Content="İptal" Command="{Binding CancelCommand}" Width="100"/>
+                </dxlc:LayoutGroup>
+
+            </dxlc:LayoutGroup>
+        </dxlc:LayoutControl>
+    </Grid>
+</dx:ThemedWindow>

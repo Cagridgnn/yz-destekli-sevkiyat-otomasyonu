@@ -1,0 +1,58 @@
+<UserControl x:Class="Lojistik.WPF.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+             xmlns:dxc="http://schemas.devexpress.com/winfx/2008/xaml/charts"
+             xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors">
+    
+    <Grid>
+        <dxlc:LayoutControl Orientation="Vertical">
+            <!-- Üst Kısım: Grafik ve Bildirimler -->
+            <dxlc:LayoutGroup Orientation="Horizontal" VerticalAlignment="Top" Height="300">
+                
+                <!-- Grafik -->
+                <dxlc:LayoutGroup Header="Sevkiyat Durumları" View="GroupBox" Orientation="Vertical">
+                    <dxc:ChartControl>
+                        <dxc:ChartControl.Diagram>
+                            <dxc:SimpleDiagram2D>
+                                <dxc:PieSeries2D DataSource="{Binding ChartData}" 
+                                                 ArgumentDataMember="Argument" 
+                                                 ValueDataMember="Value">
+                                    <dxc:PieSeries2D.Label>
+                                        <dxc:SeriesLabel TextPattern="{}{A}: {V}"/>
+                                    </dxc:PieSeries2D.Label>
+                                </dxc:PieSeries2D>
+                            </dxc:SimpleDiagram2D>
+                        </dxc:ChartControl.Diagram>
+                        <dxc:ChartControl.Titles>
+                            <dxc:Title Content="Sevkiyat Durum Dağılımı" HorizontalAlignment="Center"/>
+                        </dxc:ChartControl.Titles>
+                    </dxc:ChartControl>
+                </dxlc:LayoutGroup>
+
+                <!-- Bildirimler -->
+                <dxlc:LayoutGroup Header="Sistem Bildirimleri" View="GroupBox" Orientation="Vertical" Width="300">
+                    <dxe:ListBoxEdit ItemsSource="{Binding Notifications}" ShowBorder="False"/>
+                </dxlc:LayoutGroup>
+                
+            </dxlc:LayoutGroup>
+
+            <!-- Alt Kısım: Liste -->
+            <dxlc:LayoutGroup Header="Bekleyen / Aktif Sevkiyatlar" View="GroupBox" Orientation="Vertical">
+                <dxg:GridControl ItemsSource="{Binding Shipments}">
+                    <dxg:GridControl.View>
+                        <dxg:TableView ShowGroupPanel="False" AllowEditing="False" NavigationStyle="Row"/>
+                    </dxg:GridControl.View>
+                    <dxg:GridColumn FieldName="SevkiyatId" Header="No" Width="50"/>
+                    <dxg:GridColumn FieldName="Musteri.Unvan" Header="Müşteri"/>
+                    <dxg:GridColumn FieldName="Musteri.Adres" Header="Adres"/>
+                    <dxg:GridColumn FieldName="CikisTarihi" Header="Tarih"/>
+                    <dxg:GridColumn FieldName="Durum" Header="Durum"/>
+                </dxg:GridControl>
+            </dxlc:LayoutGroup>
+
+        </dxlc:LayoutControl>
+    </Grid>
+</UserControl>

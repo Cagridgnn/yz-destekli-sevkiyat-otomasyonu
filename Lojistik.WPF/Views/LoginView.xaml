@@ -1,0 +1,76 @@
+<dx:ThemedWindow x:Class="Lojistik.WPF.Views.LoginView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+        xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+        xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+        xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+        xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels"
+        Title="Lojistik Otomasyonu - Giriş" Height="700" Width="500"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+    
+    <dx:ThemedWindow.DataContext>
+        <ViewModels:LoginViewModel/>
+    </dx:ThemedWindow.DataContext>
+
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:CurrentWindowService/>
+        <dx:DXMessageBoxService/>
+    </dxmvvm:Interaction.Behaviors>
+
+    <Grid Background="#F0F2F5">
+        <Border Background="White" CornerRadius="10" Margin="40" Padding="30">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="0" Opacity="0.1"/>
+            </Border.Effect>
+            
+            <dxlc:LayoutControl Orientation="Vertical">
+                <dxlc:LayoutGroup Orientation="Vertical" VerticalAlignment="Center" View="Group">
+                    
+                    <dxlc:LayoutItem HorizontalAlignment="Center" Margin="0,0,0,20">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Lojistik.WPF;component/Images/login_logo.png" Width="80" Height="80" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Lojistik-AI" FontSize="24" FontWeight="Bold" Margin="0,15,0,5" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Hesabınıza giriş yapın" FontSize="14" Foreground="Gray" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </dxlc:LayoutItem>
+
+                    <dxlc:LayoutItem Label="Kullanıcı Adı" LabelPosition="Top" Margin="0,10,0,0">
+                        <dxe:TextEdit Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Height="35" NullText="Kullanıcı adınızı giriniz"/>
+                    </dxlc:LayoutItem>
+                    
+                    <dxlc:LayoutItem Label="Şifre" LabelPosition="Top" Margin="0,15,0,0">
+                        <dxe:PasswordBoxEdit EditValue="{Binding Password, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Height="35" NullText="Şifrenizi giriniz"/>
+                    </dxlc:LayoutItem>
+
+                    <dxlc:LayoutItem Label="Rol" LabelPosition="Top" Margin="0,15,0,0">
+                        <dxe:ComboBoxEdit ItemsSource="{Binding Roles}" EditValue="{Binding SelectedRole, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" IsTextEditable="False" Height="35"/>
+                    </dxlc:LayoutItem>
+
+                    <dxlc:LayoutItem Margin="0,30,0,0">
+                        <dx:SimpleButton Content="Giriş Yap" Command="{Binding LoginCommand}" Height="45" Background="#2563EB" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
+                    </dxlc:LayoutItem>
+                    
+                    <dxlc:LayoutItem Margin="0,15,0,0" HorizontalAlignment="Center">
+                         <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Hesabınız yok mu? " Foreground="Gray"/>
+                            <TextBlock>
+                                <Hyperlink Command="{Binding NavigateToRegisterCommand}" Foreground="#2563EB" TextDecorations="None">
+                                    Kayıt Olun
+                                </Hyperlink>
+                            </TextBlock>
+                        </StackPanel>
+                    </dxlc:LayoutItem>
+                    
+                     <dxlc:LayoutItem Margin="0,10,0,0" HorizontalAlignment="Center">
+                         <TextBlock>
+                            <Hyperlink Command="{Binding CloseCommand}" Foreground="Gray" TextDecorations="None" FontSize="12">
+                                Kapat
+                            </Hyperlink>
+                        </TextBlock>
+                    </dxlc:LayoutItem>
+                </dxlc:LayoutGroup>
+            </dxlc:LayoutControl>
+        </Border>
+    </Grid>
+</dx:ThemedWindow>

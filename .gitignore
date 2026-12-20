@@ -1,0 +1,41 @@
+
+# Visual Studio
+.vs/
+.vscode/
+[Bb]in/
+[Oo]bj/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.cache
+*.xml
+*.log
+*.tmp
+
+# .NET / .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+appsettings.Development.json
+appsettings.Production.json
+# Ensure appsettings.json is committed (remove exclusion if you want to exclude it too)
+!appsettings.json
+
+# NuGet
+*.nuget.props
+*.nuget.targets
+packages/
+
+# Test results
+TestResult.xml
+test-results/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Ortam degiskenleri ve gizli anahtarlar (asla commit etme)
+.env
+.env.*
+!.env.example

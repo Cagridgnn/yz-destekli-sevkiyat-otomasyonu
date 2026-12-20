@@ -1,0 +1,39 @@
+<UserControl x:Class="Lojistik.WPF.Views.ProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+             xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+             xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+             xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dx:DXMessageBoxService/>
+    </dxmvvm:Interaction.Behaviors>
+
+    <Grid>
+        <dxlc:LayoutControl Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Top" Width="500" Padding="20">
+            <dxlc:LayoutGroup Header="Profil Bilgileri" View="GroupBox" Orientation="Vertical">
+                
+                <dxlc:LayoutItem Label="Kullanıcı Adı:" LabelPosition="Top">
+                    <dxe:TextEdit Text="{Binding Username}" IsReadOnly="True" />
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Rol:" LabelPosition="Top">
+                    <dxe:TextEdit Text="{Binding Role}" IsReadOnly="True" />
+                </dxlc:LayoutItem>
+
+                <!-- Ad and Soyad removed as they are not in database -->
+
+                <dxlc:LayoutItem Label="Şifre:" LabelPosition="Top">
+                    <dxe:TextEdit Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" />
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Margin="0,20,0,0" HorizontalAlignment="Right">
+                    <dx:SimpleButton Content="GÜNCELLE" Command="{Binding SaveCommand}" Width="150" Height="30"/>
+                </dxlc:LayoutItem>
+
+            </dxlc:LayoutGroup>
+        </dxlc:LayoutControl>
+    </Grid>
+</UserControl>

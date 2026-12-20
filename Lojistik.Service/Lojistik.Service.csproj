@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lojistik.Entities\Lojistik.Entities.csproj" />
+    <ProjectReference Include="..\Lojistik.Interface\Lojistik.Interface.csproj" />
+    <ProjectReference Include="..\Lojistik.Infrastructure\Lojistik.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="xcopy /Y /I &quot;$(TargetDir)*.dll&quot; &quot;$(ProjectDir)..\Lojistik.UI\bin\$(Configuration)\net8.0-windows\&quot;" />
+  </Target>
+</Project>

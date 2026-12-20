@@ -1,0 +1,31 @@
+<UserControl x:Class="Lojistik.WPF.Views.KanbanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+             xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+             xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels">
+    
+    <dxmvvm:Interaction.Behaviors>
+        <dx:DXMessageBoxService/>
+    </dxmvvm:Interaction.Behaviors>
+
+    <Grid>
+        <!-- Kanban Control temporarily replaced with GridControl due to package issue -->
+        <dxg:GridControl ItemsSource="{Binding Shipments}">
+            <dxg:GridControl.View>
+                <dxg:CardView CardLayout="Rows" ShowGroupPanel="False" AllowEditing="False">
+                    <dxg:CardView.CardHeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Data.Durum}" FontWeight="Bold"/>
+                        </DataTemplate>
+                    </dxg:CardView.CardHeaderTemplate>
+                </dxg:CardView>
+            </dxg:GridControl.View>
+            <dxg:GridColumn FieldName="Musteri.Unvan" Header="Müşteri"/>
+            <dxg:GridColumn FieldName="Arac.Plaka" Header="Araç"/>
+            <dxg:GridColumn FieldName="Durum" Header="Durum" GroupIndex="0"/>
+            <dxg:GridColumn FieldName="TahminiVaris" Header="Varış"/>
+        </dxg:GridControl>
+    </Grid>
+</UserControl>
