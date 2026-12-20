@@ -23,6 +23,11 @@
                                      Glyph="{dx:DXImage 'SvgImages/Outlook Inspired/EditTask.svg'}"
                                      HorizontalAlignment="Left" Width="150"/>
                 </dxlc:LayoutItem>
+                <dxlc:LayoutItem Width="160">
+                    <dx:SimpleButton Content="PDF'e Aktar" Click="ExportPdf_Click"
+                                     Glyph="{dx:DXImage 'SvgImages/Export/ExportToPDF.svg'}"
+                                     HorizontalAlignment="Left" Width="150"/>
+                </dxlc:LayoutItem>
             </dxlc:LayoutGroup>
 
             <dxlc:LayoutGroup Orientation="Horizontal" View="Group">
@@ -30,7 +35,7 @@
                 <dxlc:LayoutGroup Orientation="Vertical" Width="400">
                     <dxg:GridControl ItemsSource="{Binding Shipments}" SelectedItem="{Binding SelectedShipment}">
                         <dxg:GridControl.View>
-                            <dxg:TableView ShowGroupPanel="False" NavigationStyle="Row"/>
+                            <dxg:TableView x:Name="shipmentsView" ShowGroupPanel="False" NavigationStyle="Row"/>
                         </dxg:GridControl.View>
                         <dxg:GridColumn FieldName="SevkiyatId" Width="40" Header="ID"/>
                         <dxg:GridColumn FieldName="Musteri.Unvan" Header="Müşteri"/>
