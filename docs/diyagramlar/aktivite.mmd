@@ -1,0 +1,22 @@
+flowchart TD
+    A([Başla]) --> B[Kullanıcı adı, şifre ve rol girilir]
+    B --> C{Alanlar dolu mu?}
+    C -- Hayır --> C1[Uyarı göster] --> B
+    C -- Evet --> D[Şifre SHA-256 ile hashlenir]
+    D --> E{Kullanıcı bulundu ve aktif mi?}
+    E -- Hayır --> E1[Warning logu yaz, hata mesajı göster] --> B
+    E -- Evet --> F{Seçilen rol doğru mu?}
+    F -- Hayır --> E1
+    F -- Evet --> G[Info logu yaz]
+    G --> H[Ana pencere açılır, role göre modüller yüklenir]
+    H --> I{Kullanıcı modül seçer}
+    I -- Sevkiyat Planlama --> J[Müşteri, araç, şoför listeleri yüklenir]
+    J --> K[Sevkiyat bilgileri girilir]
+    K --> L{Kayıt yeni mi?}
+    L -- Evet --> M[SSevkiyat.Ekle]
+    L -- Hayır --> N[SSevkiyat.Guncelle]
+    M & N --> O{Hata var mı?}
+    O -- Evet --> P[Hata mesajı göster] --> K
+    O -- Hayır --> Q[Liste yenilenir]
+    I -- Çıkış Yap --> R[Çıkış logu yaz] --> Z([Bitir])
+    Q --> I

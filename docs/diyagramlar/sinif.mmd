@@ -1,0 +1,94 @@
+classDiagram
+    direction LR
+    class IAracService {
+        <<interface>>
+        +Ekle(Arac) string
+        +Guncelle(Arac) string
+        +Sil(int) string
+        +Listele(out List~Arac~) string
+        +Getir(int, out Arac) string
+    }
+    class ISevkiyatService {
+        <<interface>>
+        +Ekle(Sevkiyat) string
+        +Guncelle(Sevkiyat) string
+        +Sil(int) string
+        +Listele(out List~Sevkiyat~) string
+        +Getir(int, out Sevkiyat) string
+    }
+    class IMusteriService { <<interface>> }
+    class ISoforService { <<interface>> }
+    class IAuthService {
+        <<interface>>
+        +Login(string, string, out Kullanici) string
+        +Register(Kullanici) string
+        +Guncelle(Kullanici) string
+    }
+    class IGeminiService {
+        <<interface>>
+        +AnalyzeRoute(string, out string) string
+    }
+    class ILogService {
+        <<interface>>
+        +Info(string, string, string) string
+        +Warning(string, string, string) string
+        +Error(string, string, string) string
+        +Listele(out List~SystemLog~) string
+    }
+    class IWeatherService { <<interface>> }
+    class ITrafficService { <<interface>> }
+
+    class SArac { -LojistikDbContext _context }
+    class SSevkiyat { -LojistikDbContext _context }
+    class SMusteri
+    class SSofor
+    class SAuth { -LojistikDbContext _context }
+    class SGemini { -string _apiKey }
+    class SLog
+    class SWeather
+    class STraffic
+    class HashHelper { +ComputeSha256Hash(string)$ string }
+
+    IAracService <|.. SArac
+    ISevkiyatService <|.. SSevkiyat
+    IMusteriService <|.. SMusteri
+    ISoforService <|.. SSofor
+    IAuthService <|.. SAuth
+    IGeminiService <|.. SGemini
+    ILogService <|.. SLog
+    IWeatherService <|.. SWeather
+    ITrafficService <|.. STraffic
+    SAuth ..> HashHelper
+
+    class ServiceFactory {
+        <<static>>
+        +CreateAracService()$ IAracService
+        +CreateSevkiyatService()$ ISevkiyatService
+        +CreateAuthService()$ IAuthService
+        +CreateGeminiService()$ IGeminiService
+        +CreateLogService()$ ILogService
+    }
+    ServiceFactory ..> SArac
+    ServiceFactory ..> SSevkiyat
+    ServiceFactory ..> SAuth
+    ServiceFactory ..> SGemini
+
+    class ViewModelBase { <<DevExpress.Mvvm>> }
+    class LoginViewModel { +Login() }
+    class MainViewModel {
+        +Modules
+        +NavigateToModule()
+        +Logout()
+    }
+    class AddShipmentViewModel { +Save() }
+    class AIAnalysisViewModel { +Analyze() Task }
+    class VehicleManagementViewModel
+    ViewModelBase <|-- LoginViewModel
+    ViewModelBase <|-- MainViewModel
+    ViewModelBase <|-- AddShipmentViewModel
+    ViewModelBase <|-- AIAnalysisViewModel
+    ViewModelBase <|-- VehicleManagementViewModel
+    LoginViewModel --> IAuthService
+    AddShipmentViewModel --> ISevkiyatService
+    AIAnalysisViewModel --> IGeminiService
+    VehicleManagementViewModel --> IAracService

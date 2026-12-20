@@ -1,0 +1,55 @@
+erDiagram
+    MUSTERI ||--o{ SEVKIYAT : "sipariş verir"
+    ARAC    ||--o{ SEVKIYAT : "taşır"
+    SOFOR   ||--o{ SEVKIYAT : "sürer"
+    SOFOR   |o--o{ KULLANICI : "hesabı olur"
+
+    MUSTERI {
+        int MusteriId PK
+        string Unvan
+        string YetkiliKisi
+        string Telefon
+        string Adres
+        int MesafeKm
+    }
+    ARAC {
+        int AracId PK
+        string Plaka
+        string MarkaModel
+        decimal KapasiteKg
+        string Durum "Uygun / Sevkiyatta / Bakımda"
+        string ResimYolu
+    }
+    SOFOR {
+        int SoforId PK
+        string AdSoyad
+        string Telefon
+        bool AktifMi
+    }
+    SEVKIYAT {
+        int SevkiyatId PK
+        int MusteriId FK
+        int AracId FK
+        int SoforId FK
+        datetime CikisTarihi
+        datetime TahminiVaris "nullable"
+        decimal YukMiktariKg
+        string YukCinsi "Koli / Palet"
+        string Durum "Hazırlanıyor / Yolda / Teslim Edildi"
+    }
+    KULLANICI {
+        int KullaniciId PK
+        string KullaniciAdi
+        string SifreHash
+        string Rol "Admin / Operatör / Şoför"
+        bool AktifMi
+        int SoforId FK "nullable"
+    }
+    SYSTEMLOG {
+        int SystemLogId PK
+        datetime Tarih
+        string Seviye "Info / Warning / Error"
+        string IslemTuru
+        string Mesaj
+        string KullaniciAdi
+    }

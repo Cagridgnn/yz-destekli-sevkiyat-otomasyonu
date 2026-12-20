@@ -1,0 +1,24 @@
+flowchart LR
+    Sofor(["Şoför"])
+    Operator(["Operatör"])
+    Admin(["Admin"])
+    Gemini[["Google Gemini API"]]
+    Admin -. "kalıtım" .-> Operator
+    Operator -. "kalıtım" .-> Sofor
+    subgraph Sistem["YZ Destekli Sevkiyat Otomasyonu"]
+        direction TB
+        UC1(["Giriş yap / Kayıt ol"])
+        UC2(["Dashboard görüntüle"])
+        UC5(["Kanban'da durum değiştir"])
+        UC10(["Profil güncelle"])
+        UC3(["Sevkiyat ekle / güncelle / sil"])
+        UC4(["Sevkiyatı haritada planla"])
+        UC6(["YZ ile sevkiyat analizi"])
+        UC7(["Araç yönetimi"])
+        UC8(["İstatistikleri görüntüle"])
+        UC9(["Sistem loglarını incele"])
+    end
+    Sofor --> UC1 & UC2 & UC5 & UC10
+    Operator --> UC3 & UC4 & UC6 & UC7 & UC8
+    Admin --> UC9
+    UC6 -. "«include»" .-> Gemini

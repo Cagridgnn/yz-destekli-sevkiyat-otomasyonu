@@ -1,0 +1,13 @@
+flowchart TD
+    S([Uygulama açılır]) --> L[LoginView]
+    L -- "Kayıt ol" --> R[RegisterView] -- "SAuth.Register" --> L
+    L -- "SAuth.Login başarılı" --> M[MainView / MainViewModel]
+    M --> D[DashboardViewModel]
+    M -->|Admin, Operatör| SP[ShipmentPlanningViewModel] --> AS[AddShipmentViewModel] -->|ISevkiyatService| DB[(SQL Server)]
+    M -->|Herkes| KB[KanbanViewModel] -->|ISevkiyatService.Guncelle| DB
+    M -->|Admin, Operatör| AI[AIAnalysisViewModel] -->|IGeminiService| GA[[Gemini API]]
+    M -->|Admin, Operatör| VH[VehicleManagementViewModel] -->|IAracService| DB
+    M -->|Admin, Operatör| ST[StatisticsViewModel] --> DB
+    M -->|Admin| LG[LogsViewModel] -->|ILogService| DB
+    M --> PR[ProfileViewModel] -->|IAuthService.Guncelle| DB
+    M -- "Çıkış" --> L

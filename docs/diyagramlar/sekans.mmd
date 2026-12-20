@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor K as Operatör
+    participant V as AIAnalysisView
+    participant VM as AIAnalysisViewModel
+    participant W as SWeather
+    participant T as STraffic
+    participant G as SGemini
+    participant API as Gemini API
+    K->>V: Sevkiyat seçer, "Analiz Et"e basar
+    V->>VM: Analyze()
+    alt Sevkiyat seçilmedi
+        VM-->>V: Uyarı mesajı
+    else Sevkiyat seçildi
+        VM->>VM: IsBusy = true
+        VM->>W: GetWeatherReport(adres)
+        W-->>VM: hava durumu raporu
+        VM->>T: GetTrafficReport("Merkez Depo", adres)
+        T-->>VM: trafik raporu
+        VM->>VM: Sevkiyatı JSON'a çevir, istemi (prompt) oluştur
+        VM->>G: AnalyzeRoute(prompt, out sonuc)
+        G->>API: HTTP POST generateContent
+        API-->>G: JSON yanıt
+        G-->>VM: analiz metni / hata
+        VM->>VM: FormatGeminiOutput()
+        VM-->>V: ResultText güncellenir
+        VM->>VM: IsBusy = false
+    end
