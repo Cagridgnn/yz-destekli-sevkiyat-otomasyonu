@@ -14,11 +14,13 @@ flowchart LR
         UC3(["Sevkiyat ekle / güncelle / sil"])
         UC4(["Sevkiyatı haritada planla"])
         UC6(["YZ ile sevkiyat analizi"])
-        UC7(["Araç yönetimi"])
+        UC7(["Araç ekle / güncelle / sil"])
         UC8(["İstatistikleri görüntüle"])
         UC9(["Sistem loglarını incele"])
+        UC11(["Müşteri ekle / güncelle / sil"])
+        UC12(["Şoför ekle / güncelle / sil"])
     end
     Sofor --> UC1 & UC2 & UC5 & UC10
-    Operator --> UC3 & UC4 & UC6 & UC7 & UC8
+    Operator --> UC3 & UC4 & UC6 & UC7 & UC8 & UC11 & UC12
     Admin --> UC9
     UC6 -. "«include»" .-> Gemini

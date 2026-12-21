@@ -12,7 +12,9 @@ flowchart TD
     H --> I{Kullanıcı modül seçer}
     I -- Sevkiyat Planlama --> J[Müşteri, araç, şoför listeleri yüklenir]
     J --> K[Sevkiyat bilgileri girilir]
-    K --> L{Kayıt yeni mi?}
+    K --> V{Girdiler geçerli mi?<br/>yük > 0, varış ≥ çıkış, kapasite yeterli}
+    V -- Hayır --> P
+    V -- Evet --> L{Kayıt yeni mi?}
     L -- Evet --> M[SSevkiyat.Ekle]
     L -- Hayır --> N[SSevkiyat.Guncelle]
     M & N --> O{Hata var mı?}

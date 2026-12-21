@@ -9,5 +9,8 @@ flowchart TD
     M -->|Admin, Operatör| VH[VehicleManagementViewModel] -->|IAracService| DB
     M -->|Admin, Operatör| ST[StatisticsViewModel] --> DB
     M -->|Admin| LG[LogsViewModel] -->|ILogService| DB
+    M -->|Admin, Operatör| MU[MusteriYonetimiViewModel] -->|IMusteriService| DB
+    M -->|Admin, Operatör| SO[SoforYonetimiViewModel] -->|ISoforService| DB
+    VH --> AF[AracFormViewModel] -->|IAracService.Ekle| DB
     M --> PR[ProfileViewModel] -->|IAuthService.Guncelle| DB
     M -- "Çıkış" --> L
