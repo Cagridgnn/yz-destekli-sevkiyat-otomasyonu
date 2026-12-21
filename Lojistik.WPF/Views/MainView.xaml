@@ -39,6 +39,12 @@
             <DataTemplate DataType="{x:Type ViewModels:VehicleManagementViewModel}">
                 <Views:VehicleManagementView/>
             </DataTemplate>
+            <DataTemplate DataType="{x:Type ViewModels:MusteriYonetimiViewModel}">
+                <Views:MusteriYonetimiView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type ViewModels:SoforYonetimiViewModel}">
+                <Views:SoforYonetimiView/>
+            </DataTemplate>
         </Grid.Resources>
 
         <dxwui:HamburgerMenu ItemsSource="{Binding Modules}" SelectedItem="{Binding SelectedModule, Mode=TwoWay}" ShowMenuOnEmptySpaceBarClick="True">

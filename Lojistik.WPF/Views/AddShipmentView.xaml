@@ -6,7 +6,7 @@
         xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
         xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
         xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels"
-        Title="Yeni Sevkiyat Ekle" Height="600" Width="500"
+        Title="Yeni Sevkiyat Ekle" Height="660" Width="500"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
 
     <dxmvvm:Interaction.Behaviors>
@@ -74,6 +74,12 @@
                 <dxlc:LayoutItem Label="Tahmini Varış:" LabelPosition="Top">
                     <dxe:DateEdit DateTime="{Binding ArrivalDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                   Mask="g" MaskUseAsDisplayFormat="True"/>
+                </dxlc:LayoutItem>
+
+                <dxlc:LayoutItem Label="Durum:" LabelPosition="Top">
+                    <dxe:ComboBoxEdit ItemsSource="{Binding StatusList}"
+                                      EditValue="{Binding Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      IsTextEditable="False"/>
                 </dxlc:LayoutItem>
 
                 <dxlc:LayoutGroup Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">

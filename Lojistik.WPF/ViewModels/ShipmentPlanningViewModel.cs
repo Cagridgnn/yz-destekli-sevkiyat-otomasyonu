@@ -49,10 +49,8 @@ namespace Lojistik.WPF.ViewModels
             var addView = new Views.AddShipmentView();
             addView.DataContext = addViewModel;
 
-            if (addView.ShowDialog() == true)
-            {
-                Refresh();
-            }
+            addView.ShowDialog();
+            Refresh();
         }
 
         public virtual Sevkiyat SelectedShipment { get; set; }
@@ -67,16 +65,39 @@ namespace Lojistik.WPF.ViewModels
             addView.Title = "Sevkiyat Güncelle";
             addView.DataContext = addViewModel;
 
-            if (addView.ShowDialog() == true)
-            {
-                Refresh();
-            }
+            addView.ShowDialog();
+            Refresh();
         }
 
         public bool CanEditShipment()
         {
             return SelectedShipment != null;
         }
+
+        [Command]
+        public void DeleteShipment()
+        {
+            if (SelectedShipment == null) return;
+            var s = SelectedShipment;
+            var cevap = MessageBoxService.ShowMessage($"{s.SevkiyatId} numaralı sevkiyat ({s.Musteri?.Unvan}) silinsin mi?", "Silme Onayı", MessageButton.YesNo, MessageIcon.Question);
+            if (cevap != MessageResult.Yes) return;
+
+            string err = _sevkiyatService.Sil(s.SevkiyatId);
+            if (!string.IsNullOrEmpty(err))
+            {
+                MessageBoxService.ShowMessage(err, "Hata", MessageButton.OK, MessageIcon.Error);
+                return;
+            }
+            ServiceFactory.CreateLogService().Info("Silme", $"Sevkiyat silindi: #{s.SevkiyatId}", "Sistem");
+            Refresh();
+        }
+
+        public bool CanDeleteShipment()
+        {
+            return SelectedShipment != null;
+        }
+
+        public IMessageBoxService MessageBoxService => GetService<IMessageBoxService>();
 
         private void CheckAndSeedData()
         {

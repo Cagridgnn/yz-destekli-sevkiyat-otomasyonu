@@ -47,6 +47,7 @@ namespace Lojistik.WPF.ViewModels
                 CargoAmount = (int)existingSevkiyat.YukMiktariKg;
                 DepartureDate = existingSevkiyat.CikisTarihi;
                 ArrivalDate = existingSevkiyat.TahminiVaris ?? DateTime.Now.AddDays(1);
+                Status = existingSevkiyat.Durum;
             }
         }
 
@@ -61,6 +62,8 @@ namespace Lojistik.WPF.ViewModels
         public int CargoAmount { get; set; }
         public DateTime DepartureDate { get; set; }
         public DateTime ArrivalDate { get; set; }
+        public string Status { get; set; } = "Hazırlanıyor";
+        public string[] StatusList { get; } = { "Hazırlanıyor", "Yolda", "Teslim Edildi" };
 
         private void LoadData()
         {
@@ -85,6 +88,21 @@ namespace Lojistik.WPF.ViewModels
                 MessageBoxService.ShowMessage("Lütfen tüm alanları doldurunuz.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
                 return;
             }
+            if (string.IsNullOrWhiteSpace(CargoType) || CargoAmount <= 0)
+            {
+                MessageBoxService.ShowMessage("Yük cinsi boş olamaz ve miktar 0'dan büyük olmalıdır.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
+                return;
+            }
+            if (ArrivalDate < DepartureDate)
+            {
+                MessageBoxService.ShowMessage("Tahmini varış, çıkış tarihinden önce olamaz.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
+                return;
+            }
+            if (CargoAmount > SelectedVehicle.KapasiteKg)
+            {
+                MessageBoxService.ShowMessage($"Yük miktarı aracın kapasitesini ({SelectedVehicle.KapasiteKg} kg) aşıyor.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
+                return;
+            }
 
             var sevkiyat = new Sevkiyat
             {
@@ -95,19 +113,13 @@ namespace Lojistik.WPF.ViewModels
                 YukMiktariKg = CargoAmount,
                 CikisTarihi = DepartureDate,
                 TahminiVaris = ArrivalDate,
-                Durum = "Hazırlanıyor"
+                Durum = Status
             };
 
             string err;
             if (_editingSevkiyatId.HasValue)
             {
                 sevkiyat.SevkiyatId = _editingSevkiyatId.Value;
-                // Mevcut durumu koruyalım veya güncelleyelim. Şu an için sabit "Hazırlanıyor" kalıyor ama güncellemede durumu sıfırlamak istemeyebiliriz.
-                // İsterseniz durumu var olandan alabiliriz ama ViewModel'e taşımadık. Basitlik için server tarafı veya burada halledilebilir.
-                // Burada "Hazırlanıyor" olarak set edildiği için eğer "Yolda" ise "Hazırlanıyor"a döner.
-                // Kullanıcı isteğinde "durum güncelleme" yoktu ama yine de dikkatli olalım.
-                // Şu anlık basit tutuyoruz.
-                
                 err = _sevkiyatService.Guncelle(sevkiyat);
             }
             else

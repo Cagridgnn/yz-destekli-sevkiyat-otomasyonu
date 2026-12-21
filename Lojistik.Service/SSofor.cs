@@ -77,6 +77,12 @@ namespace Lojistik.Service
         {
             try
             {
+                // Silme ilişkili sevkiyatları da (cascade) sileceği için önce kontrol edilir
+                int sevkiyatSayisi = _context.Sevkiyatlar.Count(s => s.SoforId == id);
+                if (sevkiyatSayisi > 0)
+                    return $"Bu şoföre ait {sevkiyatSayisi} sevkiyat var. Önce bu sevkiyatları silin veya başka kayda aktarın.";
+                if (_context.Kullanicilar.Any(k => k.SoforId == id))
+                    return "Bu şoföre bağlı bir kullanıcı hesabı var, önce hesabı kaldırın.";
                 var sofor = _context.Soforler.Find(id);
                 if (sofor != null)
                 {

@@ -6,7 +6,12 @@
              xmlns:dxm="http://schemas.devexpress.com/winfx/2008/xaml/map"
              xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
              xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
-             xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels">
+             xmlns:ViewModels="clr-namespace:Lojistik.WPF.ViewModels"
+             xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dx:DXMessageBoxService/>
+    </dxmvvm:Interaction.Behaviors>
     
     <Grid>
         <dxlc:LayoutControl Orientation="Vertical">
@@ -21,6 +26,11 @@
                 <dxlc:LayoutItem Width="160">
                     <dx:SimpleButton Content="Sevkiyat Güncelle" Command="{Binding EditShipmentCommand}" 
                                      Glyph="{dx:DXImage 'SvgImages/Outlook Inspired/EditTask.svg'}"
+                                     HorizontalAlignment="Left" Width="150"/>
+                </dxlc:LayoutItem>
+                <dxlc:LayoutItem Width="160">
+                    <dx:SimpleButton Content="Sevkiyat Sil" Command="{Binding DeleteShipmentCommand}"
+                                     Glyph="{dx:DXImage 'SvgImages/Icon Builder/Actions_Delete.svg'}"
                                      HorizontalAlignment="Left" Width="150"/>
                 </dxlc:LayoutItem>
                 <dxlc:LayoutItem Width="160">

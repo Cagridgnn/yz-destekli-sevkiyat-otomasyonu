@@ -1,0 +1,34 @@
+<dx:ThemedWindow x:Class="Lojistik.WPF.Views.AracFormView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+        xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+        xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+        xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
+        Title="Yeni Araç Ekle" Height="400" Width="420"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:CurrentWindowService/>
+        <dx:DXMessageBoxService/>
+    </dxmvvm:Interaction.Behaviors>
+
+    <dxlc:LayoutControl Orientation="Vertical" Padding="20">
+        <dxlc:LayoutItem Label="Plaka:" LabelPosition="Top">
+            <dxe:TextEdit EditValue="{Binding Plaka, UpdateSourceTrigger=PropertyChanged}" NullText="34 ABC 123"/>
+        </dxlc:LayoutItem>
+        <dxlc:LayoutItem Label="Marka / Model:" LabelPosition="Top">
+            <dxe:TextEdit EditValue="{Binding MarkaModel, UpdateSourceTrigger=PropertyChanged}"/>
+        </dxlc:LayoutItem>
+        <dxlc:LayoutItem Label="Kapasite (kg):" LabelPosition="Top">
+            <dxe:SpinEdit EditValue="{Binding KapasiteKg, UpdateSourceTrigger=PropertyChanged}" MinValue="0" MaxValue="100000" Increment="500"/>
+        </dxlc:LayoutItem>
+        <dxlc:LayoutItem Label="Durum:" LabelPosition="Top">
+            <dxe:ComboBoxEdit ItemsSource="{Binding StatusList}" EditValue="{Binding Durum, UpdateSourceTrigger=PropertyChanged}" IsTextEditable="False"/>
+        </dxlc:LayoutItem>
+        <dxlc:LayoutGroup Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <dx:SimpleButton Content="KAYDET" Command="{Binding SaveCommand}" Width="100" Margin="0,0,10,0"/>
+            <dx:SimpleButton Content="İptal" Command="{Binding CancelCommand}" Width="100"/>
+        </dxlc:LayoutGroup>
+    </dxlc:LayoutControl>
+</dx:ThemedWindow>

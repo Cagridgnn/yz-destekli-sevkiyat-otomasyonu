@@ -77,6 +77,10 @@ namespace Lojistik.Service
         {
             try
             {
+                // Silme ilişkili sevkiyatları da (cascade) sileceği için önce kontrol edilir
+                int sevkiyatSayisi = _context.Sevkiyatlar.Count(s => s.MusteriId == id);
+                if (sevkiyatSayisi > 0)
+                    return $"Bu müşteriye ait {sevkiyatSayisi} sevkiyat var. Önce bu sevkiyatları silin veya başka kayda aktarın.";
                 var musteri = _context.Musteriler.Find(id);
                 if (musteri != null)
                 {

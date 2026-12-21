@@ -1,0 +1,36 @@
+<UserControl x:Class="Lojistik.WPF.Views.MusteriYonetimiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+             xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+             xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm">
+
+    <dxmvvm:Interaction.Behaviors>
+        <dx:DXMessageBoxService/>
+    </dxmvvm:Interaction.Behaviors>
+
+    <dxlc:LayoutControl Orientation="Vertical">
+        <dxlc:LayoutGroup Orientation="Horizontal" VerticalAlignment="Top">
+            <dx:SimpleButton Content="Seçili Kaydı Sil" Command="{Binding DeleteCommand}" Width="150" HorizontalAlignment="Left"
+                             Glyph="{dx:DXImage 'SvgImages/Icon Builder/Actions_Delete.svg'}"/>
+            <dx:SimpleButton Content="Yenile" Command="{Binding RefreshCommand}" Width="110" HorizontalAlignment="Left"
+                             Glyph="{dx:DXImage 'SvgImages/Icon Builder/Actions_Refresh.svg'}"/>
+            <TextBlock Text="Yeni kayıt için en üstteki boş satıra yazın; satırdan çıkınca kaydedilir." VerticalAlignment="Center" Foreground="Gray"/>
+        </dxlc:LayoutGroup>
+        <dxlc:LayoutGroup Header="Müşteriler" View="GroupBox" VerticalAlignment="Stretch">
+            <dxg:GridControl ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
+                <dxg:GridControl.View>
+                    <dxg:TableView NewItemRowPosition="Top" AllowEditing="True" ShowGroupPanel="False" AutoWidth="True"
+                                   ValidateRowCommand="{Binding ValidateRowCommand}"/>
+                </dxg:GridControl.View>
+                <dxg:GridColumn FieldName="MusteriId" Header="ID" ReadOnly="True" Width="50"/>
+                <dxg:GridColumn FieldName="Unvan" Header="Unvan"/>
+                <dxg:GridColumn FieldName="YetkiliKisi" Header="Yetkili Kişi"/>
+                <dxg:GridColumn FieldName="Telefon" Header="Telefon"/>
+                <dxg:GridColumn FieldName="Adres" Header="Adres"/>
+                <dxg:GridColumn FieldName="MesafeKm" Header="Mesafe (km)" Width="90"/>
+            </dxg:GridControl>
+        </dxlc:LayoutGroup>
+    </dxlc:LayoutControl>
+</UserControl>

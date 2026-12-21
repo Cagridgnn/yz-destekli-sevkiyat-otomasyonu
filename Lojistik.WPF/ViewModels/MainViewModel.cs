@@ -76,6 +76,12 @@ namespace Lojistik.WPF.ViewModels
                 case "ViewVehicleManagement":
                     CurrentContent = new VehicleManagementViewModel(_currentUser);
                     break;
+                case "ViewCustomers":
+                    CurrentContent = new MusteriYonetimiViewModel(_currentUser);
+                    break;
+                case "ViewDrivers":
+                    CurrentContent = new SoforYonetimiViewModel(_currentUser);
+                    break;
                 default:
                     CurrentContent = null; 
                     break;
@@ -106,6 +112,8 @@ namespace Lojistik.WPF.ViewModels
             if (_currentUser.Rol == "Admin" || _currentUser.Rol == "Operatör")
             {
                 Modules.Add(new ModuleViewModel("🚛 Araç Yönetimi", "Vehicle", "ViewVehicleManagement"));
+                Modules.Add(new ModuleViewModel("🏢 Müşteriler", "Customers", "ViewCustomers"));
+                Modules.Add(new ModuleViewModel("👷 Şoförler", "Drivers", "ViewDrivers"));
                 Modules.Add(new ModuleViewModel("📈 İstatistikler", "Statistics", "ViewStatistics"));
             }
 

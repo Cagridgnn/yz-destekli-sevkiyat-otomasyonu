@@ -24,6 +24,39 @@ namespace Lojistik.WPF.ViewModels
             OnLoadedCommand = new DelegateCommand(OnLoaded);
             UpdateVehicleCommand = new DelegateCommand<Arac>(UpdateVehicle);
             SelectImageCommand = new DelegateCommand<Arac>(SelectImage);
+            AddVehicleCommand = new DelegateCommand(AddVehicle, () => CanManageAll);
+            DeleteVehicleCommand = new DelegateCommand<Arac>(DeleteVehicle, _ => CanManageAll);
+        }
+
+        public ICommand AddVehicleCommand { get; private set; }
+        public ICommand DeleteVehicleCommand { get; private set; }
+
+        public void AddVehicle()
+        {
+            var vm = new AracFormViewModel(StatusList);
+            var view = new Views.AracFormView { DataContext = vm };
+            view.ShowDialog();
+            if (vm.Eklenen == null) return;
+
+            Vehicles.Add(vm.Eklenen);
+            _logService.Info("Ekleme", $"Araç eklendi: {vm.Eklenen.Plaka}", _currentUser.KullaniciAdi);
+        }
+
+        public void DeleteVehicle(Arac arac)
+        {
+            if (arac == null) return;
+            if (MessageBoxService.ShowMessage($"{arac.Plaka} plakalı araç silinsin mi?", "Silme Onayı", MessageButton.YesNo, MessageIcon.Question) != MessageResult.Yes)
+                return;
+
+            string err = _aracService.Sil(arac.AracId);
+            if (!string.IsNullOrEmpty(err))
+            {
+                MessageBoxService.ShowMessage(err, "Silinemedi", MessageButton.OK, MessageIcon.Warning);
+                return;
+            }
+
+            Vehicles.Remove(arac);
+            _logService.Info("Silme", $"Araç silindi: {arac.Plaka}", _currentUser.KullaniciAdi);
         }
 
         public ICommand OnLoadedCommand { get; private set; }
