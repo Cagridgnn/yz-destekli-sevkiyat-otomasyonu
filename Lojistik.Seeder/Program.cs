@@ -228,6 +228,10 @@ namespace Lojistik.Seeder
                 }
                 Console.WriteLine(ex.StackTrace);
             }
+
+            // Kısayoldan açılınca pencere hemen kapanmasın, sonuç okunabilsin
+            Console.WriteLine("\nKapatmak için bir tuşa basın...");
+            Console.ReadKey();
         }
     }
 }

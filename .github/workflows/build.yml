@@ -25,7 +25,8 @@ jobs:
       - name: Yayınla (self-contained, win-x64)
         run: |
           dotnet publish Lojistik.WPF/Lojistik.WPF.csproj -c Release -r win-x64 --self-contained true -o publish
-          dotnet publish Lojistik.Seeder/Lojistik.Seeder.csproj -c Release -r win-x64 --self-contained true -o publish
+          # Seeder ayrı klasöre: aynı klasörde eski sürüm DLL'leri (System.Drawing.Common 6.0 vb.) uygulamanınkileri eziyordu
+          dotnet publish Lojistik.Seeder/Lojistik.Seeder.csproj -c Release -r win-x64 --self-contained true -o publish/veritabani
 
       - name: Sürüm numarası
         id: ver

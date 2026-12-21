@@ -32,9 +32,13 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "..\publish\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "..\Lojistik.WPF\.env.example"; DestDir: "{app}"; DestName: ".env"; Flags: onlyifdoesntexist uninsneveruninstall
 
+[InstallDelete]
+; 1.0.x sürümlerinde Seeder uygulama klasörüne kuruluyordu; kalan dosyalar çakışma yaratmasın
+Type: files; Name: "{app}\Lojistik.Seeder.*"
+
 [Icons]
 Name: "{group}\YZ Sevkiyat Otomasyonu"; Filename: "{app}\Lojistik.WPF.exe"
-Name: "{group}\Veritabanını Hazırla"; Filename: "{app}\Lojistik.Seeder.exe"; WorkingDir: "{app}"
+Name: "{group}\Veritabanını Hazırla"; Filename: "{app}\veritabani\Lojistik.Seeder.exe"; WorkingDir: "{app}\veritabani"
 Name: "{group}\Ayarlar (.env)"; Filename: "notepad.exe"; Parameters: """{app}\.env"""
 Name: "{group}\{cm:UninstallProgram,YZ Sevkiyat Otomasyonu}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\YZ Sevkiyat Otomasyonu"; Filename: "{app}\Lojistik.WPF.exe"; Tasks: desktopicon
