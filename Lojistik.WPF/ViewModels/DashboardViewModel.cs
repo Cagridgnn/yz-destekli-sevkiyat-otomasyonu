@@ -76,7 +76,7 @@ namespace Lojistik.WPF.ViewModels
                 string aErr = aracService.Listele(out var araclar);
                 if (string.IsNullOrEmpty(aErr))
                 {
-                    int musaitArac = araclar.Count(a => a.Durum == "Müsait");
+                    int musaitArac = araclar.Count(a => a.Durum == "Uygun");
                     Notifications.Add($"Şu an {musaitArac} adet müsait araç var.");
                 }
             }

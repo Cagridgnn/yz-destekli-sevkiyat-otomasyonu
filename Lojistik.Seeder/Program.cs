@@ -192,8 +192,29 @@ namespace Lojistik.Seeder
 
                     // --- SEVKİYAT EKLEME (İlk veriler için) ---
                     Console.WriteLine("\nSevkiyat verileri kontrol ediliyor...");
-                    // Sevkiyat kodu buradaydı ama SQL dosyası oluşturduğumuz için burayı sade bırakabiliriz veya tekrar ekleyebiliriz.
-                    // Şimdilik sadece altyapı verilerini kontrol etmesi yeterli.
+                    if (!context.Sevkiyatlar.Any())
+                    {
+                        // Plaka / unvan / ad ile mevcut kayıtlara bağlanır
+                        int Arac(string plaka) => context.Araclar.First(x => x.Plaka == plaka).AracId;
+                        int Musteri(string unvan) => context.Musteriler.First(x => x.Unvan == unvan).MusteriId;
+                        int Sofor(string ad) => context.Soforler.First(x => x.AdSoyad == ad).SoforId;
+                        var bugun = DateTime.Today;
+
+                        context.Sevkiyatlar.AddRange(
+                            new Sevkiyat { MusteriId = Musteri("Market A.Ş."), AracId = Arac("34 ABC 123"), SoforId = Sofor("Ahmet Yılmaz"), CikisTarihi = bugun.AddHours(9), TahminiVaris = bugun.AddHours(11), YukMiktariKg = 800, YukCinsi = "Koli", Durum = "Yolda" },
+                            new Sevkiyat { MusteriId = Musteri("Teknoloji Ltd."), AracId = Arac("35 XYZ 789"), SoforId = Sofor("Mehmet Demir"), CikisTarihi = bugun.AddDays(1).AddHours(8), TahminiVaris = bugun.AddDays(1).AddHours(10), YukMiktariKg = 1500, YukCinsi = "Palet", Durum = "Hazırlanıyor" },
+                            new Sevkiyat { MusteriId = Musteri("Lojistik Depo"), AracId = Arac("16 BUR 999"), SoforId = Sofor("Ayşe Kaya"), CikisTarihi = bugun.AddDays(1).AddHours(6), TahminiVaris = bugun.AddDays(1).AddHours(13), YukMiktariKg = 9000, YukCinsi = "Palet", Durum = "Hazırlanıyor" },
+                            new Sevkiyat { MusteriId = Musteri("Market A.Ş."), AracId = Arac("34 LMN 321"), SoforId = Sofor("Mustafa Şahin"), CikisTarihi = bugun.AddDays(-2).AddHours(9), TahminiVaris = bugun.AddDays(-2).AddHours(12), YukMiktariKg = 1200, YukCinsi = "Koli", Durum = "Teslim Edildi" },
+                            new Sevkiyat { MusteriId = Musteri("Lojistik Depo"), AracId = Arac("35 XYZ 789"), SoforId = Sofor("Zeynep Yıldız"), CikisTarihi = bugun.AddDays(-1).AddHours(7), TahminiVaris = bugun.AddDays(-1).AddHours(14), YukMiktariKg = 2000, YukCinsi = "Dökme", Durum = "Teslim Edildi" },
+                            new Sevkiyat { MusteriId = Musteri("Teknoloji Ltd."), AracId = Arac("34 ABC 123"), SoforId = Sofor("Emine Arslan"), CikisTarihi = bugun.AddDays(2).AddHours(10), TahminiVaris = bugun.AddDays(2).AddHours(11), YukMiktariKg = 400, YukCinsi = "Koli", Durum = "Hazırlanıyor" }
+                        );
+                        context.SaveChanges();
+                        Console.WriteLine("✅ 6 adet örnek sevkiyat eklendi.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("ℹ️ Sevkiyat verileri zaten mevcut.");
+                    }
                     
                     Console.WriteLine("=== Detaylı Veri Analizi ===");
                     // Şoförler
