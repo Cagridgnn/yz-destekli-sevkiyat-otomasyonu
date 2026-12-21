@@ -39,3 +39,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Derleme çıktıları (setup)
+publish/
+dist/

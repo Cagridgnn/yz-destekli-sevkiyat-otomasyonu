@@ -1,0 +1,51 @@
+name: Derle ve Setup Oluştur
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Derle
+        run: dotnet build LojistikSevkiyatOtomasyonu.sln -c Release
+
+      - name: Yayınla (self-contained, win-x64)
+        run: |
+          dotnet publish Lojistik.WPF/Lojistik.WPF.csproj -c Release -r win-x64 --self-contained true -o publish
+          dotnet publish Lojistik.Seeder/Lojistik.Seeder.csproj -c Release -r win-x64 --self-contained true -o publish
+
+      - name: Sürüm numarası
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart('v') } else { $v = "1.0.${{ github.run_number }}" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Inno Setup kur
+        run: choco install innosetup -y --no-progress
+
+      - name: Setup (.exe) oluştur
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=${{ steps.ver.outputs.version }} installer\setup.iss'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YZSevkiyatOtomasyonu_Setup
+          path: dist/*.exe
+
+      - name: Release oluştur (sadece v* etiketinde)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ${{ github.ref_name }} dist/*.exe --title "YZ Destekli Sevkiyat Otomasyonu ${{ github.ref_name }}" --generate-notes
