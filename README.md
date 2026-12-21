@@ -8,7 +8,7 @@ Sevkiyat planlama, filo yönetimi ve raporlamayı tek yerde toplayan, Google Gem
 - **Sevkiyat yönetimi:** Sevkiyat ekleme, listeleme, güncelleme, silme (CRUD).
 - **Sevkiyat planlama:** Harita (Google Maps) üzerinde rota ve sevkiyat planı.
 - **Filo yönetimi:** Araç ve şoför kayıtları.
-- **Kanban panosu:** Sevkiyat durumlarını sürükle-bırak ile değiştirme.
+- **Kanban panosu:** Sevkiyatları durumlarına göre gruplanmış kartlar halinde izleme.
 - **YZ analiz:** Operasyon verilerinden Gemini ile özet ve öneri üretme.
 - **İstatistikler:** Grafiklerle performans takibi.
 - **Log kayıtları:** Sistem hareketlerinin izlenmesi.
