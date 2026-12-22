@@ -23,7 +23,24 @@ namespace Lojistik.WinForms.ViewModels
 
         public List<Sevkiyat> Shipments { get; } = new();
         public List<ChartData> ChartData { get; } = new();
-        public List<string> Notifications { get; } = new();
+        public List<Bildirim> Notifications { get; } = new();
+
+        /// <summary>Günün saatine göre karşılama: "Günaydın, admin".</summary>
+        public string Greeting
+        {
+            get
+            {
+                int saat = DateTime.Now.Hour;
+                string selam = saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
+                return $"{selam}, {_currentUser.KullaniciAdi}";
+            }
+        }
+
+        public string DateText => DateTime.Now.ToString("d MMMM yyyy, dddd", new System.Globalization.CultureInfo("tr-TR"));
+
+        public string RoleText => _currentUser.Rol == "Şoför"
+            ? "Size atanan sevkiyatların özeti"
+            : "Sevkiyat operasyonunun güncel özeti";
 
         private void LoadData()
         {
@@ -34,7 +51,7 @@ namespace Lojistik.WinForms.ViewModels
             string sErr = sevkiyatService.Listele(out var tumSevkiyatlar);
             if (!string.IsNullOrEmpty(sErr))
             {
-                Notifications.Add("Hata: Sevkiyat verileri alınamadı.");
+                Notifications.Add(new Bildirim("Sevkiyat verileri alınamadı.", BildirimSeviyesi.Hata));
                 tumSevkiyatlar = new List<Sevkiyat>();
             }
 
@@ -52,9 +69,8 @@ namespace Lojistik.WinForms.ViewModels
                 .GroupBy(s => s.Durum)
                 .Select(g => new ChartData { Argument = g.Key, Value = g.Count() }));
 
-            // 5. Bildirimler
-            Notifications.Add($"Hoş geldin, {_currentUser.KullaniciAdi} ({_currentUser.Rol})");
-            Notifications.Add("Sistem başarıyla başlatıldı.");
+            // 5. Bildirimler (seviyesine göre renkli gösterilir)
+            Notifications.Add(new Bildirim($"Oturum açıldı ({_currentUser.Rol}).", BildirimSeviyesi.Basari));
 
             int? musaitArac = null;
             if (_currentUser.Rol != "Şoför")
@@ -63,31 +79,46 @@ namespace Lojistik.WinForms.ViewModels
                 if (string.IsNullOrEmpty(aErr))
                 {
                     musaitArac = araclar.Count(a => a.Durum == "Uygun");
-                    Notifications.Add($"Şu an {musaitArac} adet müsait araç var.");
+                    Notifications.Add(new Bildirim($"Şu an {musaitArac} adet müsait araç var.", BildirimSeviyesi.Bilgi));
+                    int servisDisi = araclar.Count(a => a.Durum == "Tamirde" || a.Durum == "Bakımda");
+                    if (servisDisi > 0)
+                        Notifications.Add(new Bildirim($"{servisDisi} araç bakım/tamirde, sevkiyata atanamaz.", BildirimSeviyesi.Uyari));
                 }
             }
 
+            int bugunCikan = filtrelenmisSevkiyatlar.Count(s => s.CikisTarihi.Date == DateTime.Today && s.Durum != "Teslim Edildi");
+            if (bugunCikan > 0)
+                Notifications.Add(new Bildirim($"Bugün çıkışı planlanan {bugunCikan} sevkiyat var.", BildirimSeviyesi.Bilgi));
+
             Notifications.Add(bekleyenler.Count > 0
-                ? $"Dikkat: {bekleyenler.Count} adet aktif/bekleyen işiniz var!"
-                : "Şu an bekleyen işiniz bulunmamaktadır.");
+                ? new Bildirim($"Dikkat: {bekleyenler.Count} adet aktif/bekleyen işiniz var!", BildirimSeviyesi.Uyari)
+                : new Bildirim("Şu an bekleyen işiniz bulunmamaktadır.", BildirimSeviyesi.Basari));
 
             // 6. Özet kartları (şoför kendi işlerini, diğer roller tüm filoyu görür)
             int Say(string durum) => filtrelenmisSevkiyatlar.Count(s => s.Durum == durum);
             bool sofor = _currentUser.Rol == "Şoför";
-            Stats.Add(new StatItem(sofor ? "Toplam İşim" : "Toplam Sevkiyat", filtrelenmisSevkiyatlar.Count, null));
-            Stats.Add(new StatItem("Bekleyen", bekleyenler.Count, "Hazırlanıyor"));
-            Stats.Add(new StatItem("Yolda", Say("Yolda"), "Yolda"));
+            Stats.Add(new StatItem(sofor ? "Toplam İşim" : "Toplam Sevkiyat", filtrelenmisSevkiyatlar.Count, null, "tüm kayıtlar"));
+            Stats.Add(new StatItem("Bekleyen", bekleyenler.Count, "Hazırlanıyor", "çıkış bekliyor"));
+            Stats.Add(new StatItem("Yolda", Say("Yolda"), "Yolda", "şu an yolda"));
             Stats.Add(sofor || musaitArac == null
-                ? new StatItem("Teslim Edildi", Say("Teslim Edildi"), "Teslim Edildi")
-                : new StatItem("Müsait Araç", musaitArac.Value, "Uygun"));
+                ? new StatItem("Teslim Edildi", Say("Teslim Edildi"), "Teslim Edildi", "tamamlandı")
+                : new StatItem("Müsait Araç", musaitArac.Value, "Uygun", "atamaya hazır"));
         }
 
         /// <summary>Dashboard'un üstündeki özet kartları.</summary>
         public List<StatItem> Stats { get; } = new();
     }
 
-    /// <summary>Özet kartı: başlık, sayı ve renk için ilgili durum (null: nötr).</summary>
-    public record StatItem(string Title, int Value, string Durum);
+    /// <summary>Özet kartı: başlık, sayı, renk için ilgili durum (null: nötr) ve kısa açıklama.</summary>
+    public record StatItem(string Title, int Value, string Durum, string Hint);
+
+    public enum BildirimSeviyesi { Bilgi, Basari, Uyari, Hata }
+
+    /// <summary>Dashboard bildirimi: mesaj ve önem seviyesi.</summary>
+    public record Bildirim(string Mesaj, BildirimSeviyesi Seviye)
+    {
+        public override string ToString() => Mesaj;
+    }
 
     public class StatisticsViewModel : ViewModelBase
     {

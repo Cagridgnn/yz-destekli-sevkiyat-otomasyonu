@@ -3,25 +3,28 @@ using System.Drawing.Drawing2D;
 namespace Lojistik.WinForms.Forms
 {
     /// <summary>
-    /// Dashboard özet kartı: yuvarlatılmış beyaz kart, solda renkli şerit, büyük sayı ve başlık.
-    /// Tamamen kendisi çizer (dış görünüm temadan bağımsız ve tutarlı olsun diye).
+    /// Dashboard özet kartı: yuvarlatılmış beyaz kart, başlık, büyük sayı, kısa açıklama ve
+    /// sağ üstte durum renginde yuvarlak ikon. Tamamen kendisi çizer (temadan bağımsız ve tutarlı).
     /// </summary>
     public class StatCard : Control
     {
         private readonly string _title;
         private readonly string _value;
+        private readonly string _hint;
         private readonly Color _accent;
+        private readonly Image _icon;
 
-        public StatCard(string title, string value, Color accent)
+        public StatCard(string title, string value, Color accent, string hint = null, string svgIcon = null)
         {
             _title = title;
             _value = value;
+            _hint = hint;
             _accent = accent;
+            _icon = svgIcon == null ? null : Ui.TintIcon(svgIcon, 22, accent);
             DoubleBuffered = true;
             SetStyle(ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
-            Height = 92;
-            Margin = new Padding(0, 0, 12, 0);
+            Height = 104;
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -31,38 +34,37 @@ namespace Lojistik.WinForms.Forms
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
             var r = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (var path = RoundedRect(r, 10))
+            using (var path = CardPanel.RoundedRect(r, 10))
+            using (var fill = new SolidBrush(Color.White))
+            using (var pen = new Pen(Ui.Border))
             {
-                using var fill = new SolidBrush(Color.White);
-                using var pen = new Pen(Ui.Border);
                 g.FillPath(fill, path);
                 g.DrawPath(pen, path);
-
-                // Sol şerit, kartın yuvarlak köşesine kırpılır
-                g.SetClip(path);
-                using var accent = new SolidBrush(_accent);
-                g.FillRectangle(accent, 0, 0, 6, Height);
-                g.ResetClip();
             }
 
-            using var valueFont = new Font("Segoe UI Semibold", 22f);
+            // Sağ üstte durum renginin açık tonunda daire ve ikon
+            var circle = new Rectangle(Width - 18 - 44, 16, 44, 44);
+            using (var tint = new SolidBrush(Color.FromArgb(28, _accent)))
+                g.FillEllipse(tint, circle);
+            if (_icon != null)
+                g.DrawImage(_icon, circle.X + (circle.Width - _icon.Width) / 2, circle.Y + (circle.Height - _icon.Height) / 2);
+
             using var titleFont = new Font("Segoe UI", 10f);
-            using var valueBrush = new SolidBrush(Color.FromArgb(15, 23, 42));
+            using var valueFont = new Font("Segoe UI Semibold", 22f);
+            using var hintFont = new Font("Segoe UI", 8.75f);
             using var titleBrush = new SolidBrush(Ui.TextMuted);
-            g.DrawString(_title, titleFont, titleBrush, 22, 14);
-            g.DrawString(_value, valueFont, valueBrush, 18, 36);
+            using var valueBrush = new SolidBrush(Color.FromArgb(15, 23, 42));
+            using var hintBrush = new SolidBrush(_accent);
+            g.DrawString(_title, titleFont, titleBrush, 18, 14);
+            g.DrawString(_value, valueFont, valueBrush, 14, 34);
+            if (!string.IsNullOrEmpty(_hint))
+                g.DrawString(_hint, hintFont, hintBrush, 18, 76);
         }
 
-        private static GraphicsPath RoundedRect(Rectangle r, int radius)
+        protected override void Dispose(bool disposing)
         {
-            int d = radius * 2;
-            var p = new GraphicsPath();
-            p.AddArc(r.X, r.Y, d, d, 180, 90);
-            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            p.CloseFigure();
-            return p;
+            if (disposing) _icon?.Dispose();
+            base.Dispose(disposing);
         }
     }
 }

@@ -69,7 +69,10 @@ namespace Lojistik.WinForms.Forms
         }
 
         /// <summary>SVG ikonu verilen boyutta çizip tüm renklerini beyaza çevirir (saydamlık korunur).</summary>
-        public static Image WhiteIcon(string svgPath, int size)
+        public static Image WhiteIcon(string svgPath, int size) => TintIcon(svgPath, size, Color.White);
+
+        /// <summary>SVG ikonu verilen boyutta çizip tek renge boyar (saydamlık korunur).</summary>
+        public static Image TintIcon(string svgPath, int size, Color color)
         {
             var svg = Svg(svgPath);
             if (svg == null) return null;
@@ -82,7 +85,7 @@ namespace Lojistik.WinForms.Forms
                 new float[] { 0, 0, 0, 0, 0 },
                 new float[] { 0, 0, 0, 0, 0 },
                 new float[] { 0, 0, 0, 1, 0 },
-                new float[] { 1, 1, 1, 0, 1 }
+                new float[] { color.R / 255f, color.G / 255f, color.B / 255f, 0, 1 }
             });
             using var attrs = new System.Drawing.Imaging.ImageAttributes();
             attrs.SetColorMatrix(matrix);
@@ -212,11 +215,27 @@ namespace Lojistik.WinForms.Forms
             view.Appearance.EvenRow.Options.UseBackColor = true;
             view.OptionsView.ShowVerticalLines = DefaultBoolean.False;
 
-            view.RowCellStyle += (s, e) =>
+            view.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder; // kartın içinde çerçevesiz
+
+            // "Durum" hücresi renkli hap (rozet) olarak çizilir
+            view.CustomDrawCell += (s, e) =>
             {
-                if (e.Column.FieldName != "Durum" || e.CellValue is not string durum) return;
-                e.Appearance.ForeColor = StatusColor(durum);
-                e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
+                if (e.Column.FieldName != "Durum" || e.CellValue is not string durum || string.IsNullOrEmpty(durum)) return;
+                e.Appearance.DrawBackground(e.Cache, e.Bounds);
+                using var font = new Font("Segoe UI Semibold", 8.75f);
+                var size = e.Cache.CalcTextSize(durum, font);
+                int w = (int)size.Width + 18, h = Math.Min(22, e.Bounds.Height - 6);
+                var pill = new Rectangle(e.Bounds.X + 4, e.Bounds.Y + (e.Bounds.Height - h) / 2, w, h);
+                var g = e.Cache.Graphics;
+                var old = g.SmoothingMode;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var path = CardPanel.RoundedRect(pill, h / 2))
+                using (var fill = new SolidBrush(StatusTint(durum)))
+                    g.FillPath(fill, path);
+                g.SmoothingMode = old;
+                using var brush = new SolidBrush(StatusColor(durum));
+                e.Cache.DrawString(durum, font, brush, pill, new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
+                e.Handled = true;
             };
 
             view.CustomDrawEmptyForeground += (s, e) =>
@@ -228,14 +247,13 @@ namespace Lojistik.WinForms.Forms
             };
         }
 
-        public static GroupControl Group(string caption, Control content)
+        /// <summary>İçeriği başlıklı beyaz kart içine koyar (sağ üstte isteğe bağlı açıklama).</summary>
+        public static CardPanel Group(string caption, Control content, string subtitle = null)
         {
-            var g = new GroupControl { Text = caption, Dock = DockStyle.Fill };
-            g.AppearanceCaption.Font = new Font("Segoe UI Semibold", 10.5f);
-            g.AppearanceCaption.Options.UseFont = true;
+            var card = new CardPanel(caption, subtitle) { Dock = DockStyle.Fill };
             content.Dock = DockStyle.Fill;
-            g.Controls.Add(content);
-            return g;
+            card.Controls.Add(content);
+            return card;
         }
     }
 }

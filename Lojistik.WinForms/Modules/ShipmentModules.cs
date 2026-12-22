@@ -56,10 +56,13 @@ namespace Lojistik.WinForms.Modules
             ViewModel.MapItemsChanged += (s, e) => ShowPins();
 
             var split = new SplitContainerControl { Dock = DockStyle.Fill };
-            split.SplitterPosition = 520;
-            split.Panel1.Controls.Add(_grid);
-            split.Panel2.Controls.Add(map);
-            _grid.Dock = DockStyle.Fill;
+            split.SplitterPosition = 600;
+            split.Panel1.Controls.Add(Ui.Group("Sevkiyatlar", _grid));
+            split.Panel1.Padding = new Padding(0, 0, 6, 0);
+            split.Panel2.Controls.Add(Ui.Group("Teslimat Noktaları", map, "OpenStreetMap"));
+            split.Panel2.Padding = new Padding(6, 0, 0, 0);
+            split.Appearance.BackColor = Ui.PageBack;
+            split.Appearance.Options.UseBackColor = true;
 
             Controls.Add(split);
             Controls.Add(Ui.Toolbar(btnAdd, _btnEdit, _btnDelete, btnPdf));
