@@ -14,8 +14,8 @@ DefaultGroupName=YZ Sevkiyat Otomasyonu
 PrivilegesRequired=lowest
 OutputDir=..\dist
 OutputBaseFilename=YZSevkiyatOtomasyonu_Setup_{#AppVersion}
-SetupIconFile=..\Lojistik.WPF\app_icon.ico
-UninstallDisplayIcon={app}\Lojistik.WPF.exe
+SetupIconFile=..\Lojistik.WinForms\app_icon.ico
+UninstallDisplayIcon={app}\Lojistik.WinForms.exe
 Compression=lzma2/max
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
@@ -30,19 +30,23 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "..\publish\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
-Source: "..\Lojistik.WPF\.env.example"; DestDir: "{app}"; DestName: ".env"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "..\Lojistik.WinForms\.env.example"; DestDir: "{app}"; DestName: ".env"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [InstallDelete]
 ; 1.0.x sürümlerinde Seeder uygulama klasörüne kuruluyordu; kalan dosyalar çakışma yaratmasın
 Type: files; Name: "{app}\Lojistik.Seeder.*"
+; Önceki sürümler WPF arayüzüyleydi; güncellemede kalan eski WPF dosyaları kaldırılır
+Type: files; Name: "{app}\Lojistik.WPF.*"
+Type: files; Name: "{app}\DevExpress.Xpf.*"
+Type: files; Name: "{app}\DevExpress.Mvvm.*"
 
 [Icons]
-Name: "{group}\YZ Sevkiyat Otomasyonu"; Filename: "{app}\Lojistik.WPF.exe"
+Name: "{group}\YZ Sevkiyat Otomasyonu"; Filename: "{app}\Lojistik.WinForms.exe"
 Name: "{group}\Veritabanını Hazırla"; Filename: "{app}\veritabani\Lojistik.Seeder.exe"; WorkingDir: "{app}\veritabani"
 Name: "{group}\Ayarlar (.env)"; Filename: "notepad.exe"; Parameters: """{app}\.env"""
 Name: "{group}\{cm:UninstallProgram,YZ Sevkiyat Otomasyonu}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\YZ Sevkiyat Otomasyonu"; Filename: "{app}\Lojistik.WPF.exe"; Tasks: desktopicon
+Name: "{autodesktop}\YZ Sevkiyat Otomasyonu"; Filename: "{app}\Lojistik.WinForms.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "notepad.exe"; Parameters: """{app}\.env"""; Description: "Ayar dosyasını (.env) düzenle"; Flags: postinstall nowait skipifsilent unchecked
-Filename: "{app}\Lojistik.WPF.exe"; Description: "{cm:LaunchProgram,YZ Sevkiyat Otomasyonu}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\Lojistik.WinForms.exe"; Description: "{cm:LaunchProgram,YZ Sevkiyat Otomasyonu}"; Flags: postinstall nowait skipifsilent
