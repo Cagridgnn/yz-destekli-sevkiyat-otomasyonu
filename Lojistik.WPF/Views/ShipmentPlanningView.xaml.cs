@@ -10,12 +10,13 @@ namespace Lojistik.WPF.Views
         {
             InitializeComponent();
 
-            // MapTiler anahtarı .env'de varsa o kullanılır; yoksa anahtar istemeyen CARTO altlığı.
-            // (OpenStreetMap'in kendi sunucuları uygulamadan gelen istekleri 403 ile engelliyor.)
+            // OpenStreetMap, uygulamayı tanıtan bir User-Agent olmadan karo isteklerini 403 ile engelliyor
+            osmProvider.WebRequest += (sender, e) => e.UserAgent = "YZSevkiyatOtomasyonu/1.0 (Firat Universitesi ogrenci projesi)";
+
+            // MapTiler anahtarı .env'de varsa onun haritası kullanılır
             string mapTilerKey = Environment.GetEnvironmentVariable("MAPTILER_API_KEY");
-            osmProvider.TileUriTemplate = string.IsNullOrWhiteSpace(mapTilerKey)
-                ? "https://basemaps.cartocdn.com/rastertiles/voyager/{tileLevel}/{tileX}/{tileY}.png"
-                : "https://api.maptiler.com/maps/streets-v2/{tileLevel}/{tileX}/{tileY}.png?key=" + mapTilerKey;
+            if (!string.IsNullOrWhiteSpace(mapTilerKey))
+                osmProvider.TileUriTemplate = "https://api.maptiler.com/maps/streets-v2/{tileLevel}/{tileX}/{tileY}.png?key=" + mapTilerKey;
         }
 
         private void ExportPdf_Click(object sender, System.Windows.RoutedEventArgs e)
