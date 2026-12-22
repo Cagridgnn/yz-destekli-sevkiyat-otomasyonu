@@ -113,11 +113,25 @@ namespace Lojistik.WinForms.ViewModels
                 string analysisResult = "";
                 if (_geminiService != null)
                 {
-                    await Task.Run(() =>
+                    // Gemini yoğunken geçici 503/429 döndürür: birkaç saniye arayla tekrar denenir
+                    const int denemeSayisi = 3;
+                    for (int deneme = 1; deneme <= denemeSayisi; deneme++)
                     {
-                        string gErr = _geminiService.AnalyzeRoute(fullPrompt, out analysisResult);
-                        if (!string.IsNullOrEmpty(gErr)) analysisResult = "Analiz Hatası: " + gErr;
-                    });
+                        string gErr = null;
+                        string sonuc = null;
+                        await Task.Run(() => gErr = _geminiService.AnalyzeRoute(fullPrompt, out sonuc));
+
+                        if (string.IsNullOrEmpty(gErr)) { analysisResult = sonuc; break; }
+                        if (!GeciciYogunlukHatasi(gErr)) { analysisResult = "Analiz Hatası: " + gErr; break; }
+                        if (deneme == denemeSayisi)
+                        {
+                            analysisResult = "Yapay zeka servisi (Google Gemini) şu an çok yoğun. Bu geçici bir durumdur; " +
+                                             "birkaç dakika sonra tekrar \"ANALİZ ET\"e basın.";
+                            break;
+                        }
+                        ResultText = $"Yapay zeka servisi şu an yoğun, tekrar deneniyor ({deneme + 1}/{denemeSayisi})...";
+                        await Task.Delay(TimeSpan.FromSeconds(3 * deneme));
+                    }
                 }
                 else
                 {
@@ -135,6 +149,11 @@ namespace Lojistik.WinForms.ViewModels
                 IsBusy = false;
             }
         }
+
+        /// <summary>Gemini'nin "aşırı yoğun / çok fazla istek" gibi geçici hataları (tekrar denemeye değer).</summary>
+        public static bool GeciciYogunlukHatasi(string hata) =>
+            hata != null && (hata.Contains("ServiceUnavailable") || hata.Contains("503") || hata.Contains("UNAVAILABLE")
+                             || hata.Contains("TooManyRequests") || hata.Contains("429") || hata.Contains("high demand"));
 
         // Gemini markdown döndürüyor; metin kutusunda okunaklı olsun diye düz metne ve • maddelerine çevrilir
         public static string FormatGeminiOutput(string text)
