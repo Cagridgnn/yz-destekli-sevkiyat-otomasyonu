@@ -20,7 +20,7 @@ namespace Lojistik.WinForms.Modules
 
         protected override void BuildUi()
         {
-            var btnAdd = Ui.Button("Yeni Sevkiyat Ekle", "svgimages/outlook inspired/newtask.svg");
+            var btnAdd = Ui.AccentButton("Yeni Sevkiyat Ekle", "svgimages/outlook inspired/newtask.svg");
             _btnEdit = Ui.Button("Sevkiyat Güncelle", "svgimages/xaf/action_inline_edit.svg");
             _btnDelete = Ui.Button("Sevkiyat Sil", "svgimages/icon builder/actions_delete.svg");
             var btnPdf = Ui.Button("PDF'e Aktar", "svgimages/export/exporttopdf.svg");
@@ -74,6 +74,7 @@ namespace Lojistik.WinForms.Modules
                 ZoomLevel = 6,
                 ShowToolTips = true
             };
+            map.NavigationPanelOptions.Visible = false; // alttaki beyaz koordinat şeridi gizlenir
 
             // OpenStreetMap karoları uygulamayı tanıtan User-Agent ile CachedTileSource üzerinden indirilir
             // (DevExpress'in kendi indiricisi OSM tarafından 418 "Access blocked" ile reddediliyor).
@@ -157,9 +158,9 @@ namespace Lojistik.WinForms.Modules
 
             _tiles.OptionsTiles.LayoutMode = TileViewLayoutMode.Kanban;
             _tiles.OptionsTiles.Orientation = Orientation.Horizontal;
-            _tiles.OptionsTiles.ItemSize = new Size(300, 100);
+            _tiles.OptionsTiles.ItemSize = new Size(300, 116);
             _tiles.OptionsTiles.Padding = new Padding(10);
-            _tiles.OptionsTiles.ItemPadding = new Padding(10, 8, 10, 8);
+            _tiles.OptionsTiles.ItemPadding = new Padding(16, 10, 10, 8); // solda durum şeridine yer
             _tiles.OptionsTiles.IndentBetweenItems = 8;
             _tiles.OptionsTiles.IndentBetweenGroups = 14;
             _tiles.OptionsTiles.GroupTextPadding = new Padding(10, 8, 0, 8);
@@ -170,15 +171,30 @@ namespace Lojistik.WinForms.Modules
             _tiles.Appearance.GroupText.Font = new Font("Segoe UI Semibold", 11f);
 
             foreach (var status in ViewModel.Statuses)
-                _tiles.OptionsKanban.Groups.Add(new KanbanGroup { GroupValue = status, Caption = status });
+            {
+                var group = new KanbanGroup { GroupValue = status, Caption = status };
+                group.Appearance.BackColor = Ui.StatusTint(status);
+                group.Appearance.ForeColor = Ui.StatusColor(status);
+                _tiles.OptionsKanban.Groups.Add(group);
+            }
+
+            // Kartın solunda durum rengiyle şerit
+            _tiles.CustomDrawTile += (s, e) =>
+            {
+                if (_tiles.GetRow(e.RowHandle) is not Sevkiyat sv) return;
+                e.DefaultDraw();
+                var b = e.Bounds;
+                e.Cache.FillRectangle(Ui.StatusColor(sv.Durum), new Rectangle(b.X, b.Y, 5, b.Height));
+                e.Handled = true;
+            };
 
             // Kart şablonu: üstte müşteri ve no, altında araç/şoför, yük ve varış
             AddElement(colMusteri, new Point(0, 0), 11f, FontStyle.Bold);
             AddElement(colNo, new Point(0, 0), 9f, FontStyle.Regular, TileItemContentAlignment.TopRight);
             AddElement(colArac, new Point(0, 28), 9f, FontStyle.Regular);
-            AddElement(colSofor, new Point(138, 28), 9f, FontStyle.Regular);
-            AddElement(colYuk, new Point(0, 52), 9f, FontStyle.Regular);
-            AddElement(colVaris, new Point(138, 52), 9f, FontStyle.Regular);
+            AddElement(colYuk, new Point(150, 28), 9f, FontStyle.Regular);
+            AddElement(colSofor, new Point(0, 50), 9f, FontStyle.Regular);
+            AddElement(colVaris, new Point(0, 72), 9f, FontStyle.Regular);
 
             // Kart üzerindeki metinlere kısa etiket eklenir ("Araç: 34 ABC 123" gibi)
             var etiketler = new Dictionary<DevExpress.XtraGrid.Columns.GridColumn, string>
@@ -205,16 +221,28 @@ namespace Lojistik.WinForms.Modules
                 {
                     ViewModel.UpdateStatus(sevkiyat, yeniDurum);
                     _tiles.RefreshData();
+                    UpdateGroupCaptions();
                 });
             };
 
             grid.DataSource = ViewModel.Shipments;
+            UpdateGroupCaptions();
 
             var hint = Ui.Label("Kartı başka bir sütuna sürükleyerek sevkiyatın durumunu değiştirebilirsiniz.", color: Color.Gray);
             hint.Dock = DockStyle.Top;
             hint.Padding = new Padding(4, 0, 0, 8);
             Controls.Add(grid);
             Controls.Add(hint);
+        }
+
+        /// <summary>Sütun başlıklarında kart sayısı: "Yolda (2)".</summary>
+        private void UpdateGroupCaptions()
+        {
+            foreach (KanbanGroup group in _tiles.OptionsKanban.Groups)
+            {
+                string status = (string)group.GroupValue;
+                group.Caption = $"{status}  ({ViewModel.Shipments.Count(s => s.Durum == status)})";
+            }
         }
 
         private void AddElement(DevExpress.XtraGrid.Columns.GridColumn column, Point location, float fontSize, FontStyle style,

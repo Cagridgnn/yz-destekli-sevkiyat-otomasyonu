@@ -30,7 +30,7 @@ namespace Lojistik.WinForms.Forms
         protected void AddButtons()
         {
             Ui.AddSpace(FormLayout.Root, 12);
-            var btnSave = Ui.Button("KAYDET", null, 100, 32);
+            var btnSave = Ui.AccentButton("KAYDET", null, 100, 32);
             var btnCancel = Ui.Button("İptal", null, 100, 32);
             btnSave.Click += (s, e) => { if (TrySave()) { DialogResult = DialogResult.OK; Close(); } };
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
@@ -50,16 +50,43 @@ namespace Lojistik.WinForms.Forms
         /// <summary>Alanları ViewModel'e aktarır ve kaydetmeyi dener; başarılıysa form kapanır.</summary>
         protected abstract bool TrySave();
 
-        protected static LookUpEdit Lookup<T>(List<T> source, string displayMember, params (string field, string caption, int width)[] columns)
+        /// <summary>
+        /// Açılır tablo listesi (GridLookUpEdit): diğer tablolarla aynı stil, "Durum" renkli,
+        /// "AktifMi" alanı True/False yerine renkli "Aktif / Pasif".
+        /// </summary>
+        protected static GridLookUpEdit Lookup<T>(List<T> source, string displayMember, params (string field, string caption, int width)[] columns)
         {
-            var lookup = new LookUpEdit();
+            var lookup = new GridLookUpEdit();
             lookup.Properties.DataSource = source;
             lookup.Properties.DisplayMember = displayMember;
             lookup.Properties.NullText = "";
+            lookup.Properties.NullValuePrompt = "Seçiniz";
             lookup.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
-            lookup.Properties.PopupWidthMode = DevExpress.XtraEditors.PopupWidthMode.ContentWidth;
+            lookup.Properties.PopupWidthMode = DevExpress.XtraEditors.PopupWidthMode.UseEditorWidth; // alan genişliğinde açılsın
+            lookup.Properties.PopupFormSize = new Size(0, 260);
+
+            var view = lookup.Properties.PopupView as DevExpress.XtraGrid.Views.Grid.GridView;
+            view.OptionsView.ShowIndicator = false;
+            view.OptionsView.ShowAutoFilterRow = false;
+            view.OptionsView.ColumnAutoWidth = true;
+            Ui.StyleGrid(view);
             foreach (var (field, caption, width) in columns)
-                lookup.Properties.Columns.Add(new LookUpColumnInfo(field, caption, width));
+            {
+                var col = view.Columns.AddVisible(field, caption);
+                col.Width = width;
+                if (field == nameof(Sofor.AktifMi))
+                    col.ColumnEdit = new DevExpress.XtraEditors.Repository.RepositoryItemTextEdit(); // onay kutusu yerine yazı
+            }
+            view.CustomColumnDisplayText += (s, e) =>
+            {
+                if (e.Column.FieldName == nameof(Sofor.AktifMi) && e.Value is bool aktif) e.DisplayText = aktif ? "Aktif" : "Pasif";
+            };
+            view.RowCellStyle += (s, e) =>
+            {
+                if (e.Column.FieldName != nameof(Sofor.AktifMi) || e.CellValue is not bool aktif) return;
+                e.Appearance.ForeColor = aktif ? Ui.Green : Ui.Red;
+                e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
+            };
             return lookup;
         }
 
@@ -77,7 +104,7 @@ namespace Lojistik.WinForms.Forms
     public class ShipmentForm : EditDialogBase
     {
         private readonly AddShipmentViewModel _vm;
-        private readonly LookUpEdit _customer, _vehicle, _driver;
+        private readonly GridLookUpEdit _customer, _vehicle, _driver;
         private readonly TextEdit _cargoType = new();
         private readonly SpinEdit _amount = new();
         private readonly DateEdit _departure, _arrival;
