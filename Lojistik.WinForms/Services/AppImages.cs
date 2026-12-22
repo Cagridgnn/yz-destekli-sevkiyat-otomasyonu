@@ -8,8 +8,8 @@ namespace Lojistik.WinForms.Services
         private static Image _loginLogo;
 
         public static Image DefaultTaxi => _defaultTaxi ??= LoadImage("Lojistik.WinForms.Images.default_taxi.png");
-        // Logo dosyasının kenarlarında tarama artığı ince çizgiler var; kenarlardan %2 kırpılarak gösterilir
-        public static Image LoginLogo => _loginLogo ??= CropEdges(LoadImage("Lojistik.WinForms.Images.login_logo.png"), 0.02);
+
+        public static Image LoginLogo => _loginLogo ??= LoadImage("Lojistik.WinForms.Images.login_logo.png");
 
         /// <summary>Resmin sol üst köşesindeki renk; resim kutusunun zemini buna ayarlanınca boşluklar göze batmaz.</summary>
         public static Color EdgeColor(Image image) =>

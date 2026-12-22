@@ -31,7 +31,7 @@ namespace Lojistik.WinForms.Modules
             view.TotalLabel.Font = new Font("Segoe UI Semibold", 12f);
             chart.Series.Add(series);
             chart.Legend.Visibility = DevExpress.Utils.DefaultBoolean.True;
-            chart.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Right;
+            chart.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.RightOutside; // halkanın üstüne binmesin
             chart.Legend.AlignmentVertical = LegendAlignmentVertical.Center;
             chart.Legend.Border.Visibility = DevExpress.Utils.DefaultBoolean.False;
             chart.Legend.Font = new Font("Segoe UI", 9.75f);
@@ -69,6 +69,7 @@ namespace Lojistik.WinForms.Modules
             bar.Color = Ui.Primary;
             bar.FillStyle.FillMode = DevExpress.XtraCharts.FillMode.Solid;
             bar.BarWidth = 0.5;
+            ((BarSeriesLabel)series.Label).Position = BarSeriesLabelPosition.Top; // sayı çubuğun üstünde
             bar.Border.Visibility = DevExpress.Utils.DefaultBoolean.False;
             chart.Series.Add(series);
             chart.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
@@ -209,12 +210,13 @@ namespace Lojistik.WinForms.Modules
     /// <summary>Profil kartının üst kısmı: baş harfli yuvarlak avatar, kullanıcı adı ve rol rozeti.</summary>
     internal class ProfileHeader : Control
     {
-        private readonly string _user, _role;
+        private readonly string _user, _role, _description;
 
-        public ProfileHeader(string user, string role)
+        public ProfileHeader(string user, string role, string description = null)
         {
             _user = user ?? "";
             _role = role ?? "";
+            _description = description;
             DoubleBuffered = true;
             BackColor = Color.White;
         }
@@ -245,6 +247,49 @@ namespace Lojistik.WinForms.Modules
                 g.FillPath(fill, path);
             using (var rb = new SolidBrush(Ui.Primary))
                 g.DrawString(_role, roleFont, rb, pill, new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
+
+            if (!string.IsNullOrEmpty(_description))
+            {
+                using var df = new Font("Segoe UI", 9.75f);
+                using var db = new SolidBrush(Ui.TextMuted);
+                g.DrawString(_description, df, db, pill.Right + 12, pill.Y + 3);
+            }
+        }
+    }
+
+    /// <summary>Etiket / değer satırlarından oluşan bilgi listesi (uzun değerler alt satıra kayar).</summary>
+    internal class InfoList : Control
+    {
+        private readonly (string Label, string Value)[] _rows;
+
+        public InfoList((string, string)[] rows)
+        {
+            _rows = rows;
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.ResizeRedraw, true);
+            BackColor = Color.White;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            using var labelFont = new Font("Segoe UI", 9.5f);
+            using var valueFont = new Font("Segoe UI Semibold", 10f);
+            using var labelBrush = new SolidBrush(Ui.TextMuted);
+            using var valueBrush = new SolidBrush(Color.FromArgb(15, 23, 42));
+            using var line = new Pen(Color.FromArgb(241, 245, 249));
+            const int labelWidth = 150;
+            int y = 4;
+            foreach (var (label, value) in _rows)
+            {
+                var size = g.MeasureString(value, valueFont, Width - labelWidth - 8);
+                int h = Math.Max(36, (int)size.Height + 16);
+                g.DrawString(label, labelFont, labelBrush, 2, y + 9);
+                g.DrawString(value, valueFont, valueBrush, new RectangleF(labelWidth, y + 8, Width - labelWidth - 8, h));
+                y += h;
+                g.DrawLine(line, 2, y - 1, Width - 4, y - 1);
+            }
         }
     }
 
@@ -297,46 +342,61 @@ namespace Lojistik.WinForms.Modules
 
         protected override void BuildUi()
         {
-            // Üst kart: avatar, kullanıcı adı ve rol
-            var header = Ui.Group(null, new ProfileHeader(ViewModel.Username, ViewModel.Role));
+            // Üst kart (tam genişlik): avatar, kullanıcı adı, rol ve rolün açıklaması
+            var header = Ui.Group(null, new ProfileHeader(ViewModel.Username, ViewModel.Role, ViewModel.RoleDescription));
             header.Dock = DockStyle.Top;
-            header.Height = 120;
+            header.Height = 124;
 
-            // Alt kart: şifre değiştirme
+            // Alt sol kart: hesap bilgileri
+            var info = new InfoList(new[]
+            {
+                ("Kullanıcı adı", ViewModel.Username),
+                ("Rol", ViewModel.Role),
+                ("Oturum açılışı", ViewModel.SessionStart.ToString("dd.MM.yyyy HH:mm")),
+                ("Erişebildiği modüller", string.Join(", ", ViewModel.Modules))
+            });
+            var infoCard = Ui.Group("Hesap Bilgileri", info);
+            infoCard.Margin = new Padding(0, 0, 6, 0);
+
+            // Alt sağ kart: şifre değiştirme
             var layout = new LayoutControl { Dock = DockStyle.Fill, BackColor = Color.White };
             layout.Root.GroupBordersVisible = false;
             layout.Root.Padding = new DevExpress.XtraLayout.Utils.Padding(0);
 
-            var txtUser = new TextEdit { EditValue = ViewModel.Username };
-            txtUser.Properties.ReadOnly = true;
+            var hint = Ui.Label("Yeni şifrenizi girip kaydedin. Bir sonraki girişinizde yeni şifre geçerli olur; " +
+                                "en az 6 karakter ve harf ile rakam karışımı önerilir.", 9.5f, color: Ui.TextMuted);
             var txtPassword = new TextEdit();
             txtPassword.Properties.UseSystemPasswordChar = true;
             txtPassword.Properties.NullValuePrompt = "Yeni şifrenizi girin";
+            txtPassword.Properties.AutoHeight = false;
             txtPassword.DataBindings.Add("EditValue", ViewModel, nameof(ViewModel.Password), true, DataSourceUpdateMode.OnPropertyChanged);
 
-            var btnSave = Ui.AccentButton("Şifreyi Güncelle", "svgimages/save/save.svg", 170, 36);
+            var btnSave = Ui.AccentButton("Şifreyi Güncelle", "svgimages/save/save.svg", 180, 38);
             btnSave.Click += (s, e) => ViewModel.Save();
 
-            Ui.AddField(layout.Root, "Kullanıcı adı (değiştirilemez)", txtUser);
-            Ui.AddSpace(layout.Root, 6);
-            Ui.AddField(layout.Root, "Yeni şifre", txtPassword);
-            Ui.AddSpace(layout.Root, 12);
-            var btnItem = Ui.AddControl(layout.Root, btnSave, 36);
+            Ui.AddControl(layout.Root, hint, 44);
+            Ui.AddSpace(layout.Root, 8);
+            Ui.AddField(layout.Root, "Yeni şifre", txtPassword, 58);
+            Ui.AddSpace(layout.Root, 14);
+            var btnItem = Ui.AddControl(layout.Root, btnSave, 38);
             btnItem.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
-            btnItem.MaxSize = btnItem.MinSize = new Size(180, 36);
+            btnItem.MaxSize = btnItem.MinSize = new Size(190, 38);
             layout.Root.AddItem(new EmptySpaceItem(), btnItem, DevExpress.XtraLayout.Utils.InsertType.Right);
             layout.Root.AddItem(new EmptySpaceItem());
 
-            var passwordCard = Ui.Group("Şifre Değiştir", layout, "Şifreniz SHA-256 ile saklanır");
-            passwordCard.Dock = DockStyle.Top;
-            passwordCard.Height = 270;
+            var passwordCard = Ui.Group("Şifre Değiştir", layout, "SHA-256 ile saklanır");
+            passwordCard.Margin = new Padding(6, 0, 0, 0);
 
-            // Kartlar en fazla 600 px genişlikte kalsın
-            var host = new Panel { Dock = DockStyle.Left, Width = 600, BackColor = Ui.PageBack };
-            host.Controls.Add(passwordCard);
-            host.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 12, BackColor = Ui.PageBack });
-            host.Controls.Add(header);
-            Controls.Add(host);
+            var row = new TableLayoutPanel { Dock = DockStyle.Top, Height = 300, ColumnCount = 2, RowCount = 1, BackColor = Ui.PageBack };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            infoCard.Dock = passwordCard.Dock = DockStyle.Fill;
+            row.Controls.Add(infoCard, 0, 0);
+            row.Controls.Add(passwordCard, 1, 0);
+
+            Controls.Add(row);
+            Controls.Add(new Panel { Dock = DockStyle.Top, Height = 12, BackColor = Ui.PageBack });
+            Controls.Add(header);
         }
     }
 }

@@ -118,10 +118,25 @@ namespace Lojistik.WinForms.ViewModels
             _logService = ServiceFactory.CreateLogService();
             Username = _currentUser.KullaniciAdi;
             Role = _currentUser.Rol;
+            SessionStart = DateTime.Now;
         }
 
         public string Username { get; }
         public string Role { get; }
+        public DateTime SessionStart { get; }
+
+        /// <summary>Rolün erişebildiği modüller (menüyle aynı kuraldan: MainViewModel).</summary>
+        public List<string> Modules => new MainViewModel(_currentUser).Modules
+            .Where(m => !m.IsAction && m.ViewName != "ViewProfile")
+            .Select(m => m.Title).ToList();
+
+        public string RoleDescription => Role switch
+        {
+            "Admin" => "Tüm modüllere ve sistem loglarına erişebilir.",
+            "Operatör" => "Sevkiyat, filo, müşteri ve raporlama işlemlerini yönetir.",
+            "Şoför" => "Kendisine atanan sevkiyatları görür ve durumlarını günceller.",
+            _ => ""
+        };
         public string Password { get => _password; set => SetProperty(ref _password, value); }
 
         public void Save()
