@@ -172,6 +172,8 @@ namespace Lojistik.WinForms.Modules
             _tiles.OptionsDragDrop.AllowDrag = true;
             _tiles.ColumnSet.GroupColumn = colDurum;
             _tiles.Appearance.GroupText.Font = new Font("Segoe UI Semibold", 11f);
+            _tiles.Appearance.EmptySpace.BackColor = Ui.PageBack; // sütunların arası sayfa zemininde
+            _tiles.Appearance.EmptySpace.Options.UseBackColor = true;
 
             foreach (var status in ViewModel.Statuses)
             {

@@ -66,24 +66,39 @@ namespace Lojistik.WinForms.Modules
                 }
             };
 
-            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6 };
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 200));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
-            table.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-            table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            table.Controls.Add(Ui.Label("Analiz Edilecek Sevkiyatı Seçiniz:", 10f, FontStyle.Bold), 0, 0);
-            table.Controls.Add(grid, 0, 1);
-            table.Controls.Add(Ui.Label("Yapay Zeka Prompt:", 10f, FontStyle.Bold), 0, 2);
-            prompt.Dock = DockStyle.Fill;
-            table.Controls.Add(prompt, 0, 3);
-            _btnAnalyze.Anchor = AnchorStyles.Left;
-            table.Controls.Add(_btnAnalyze, 0, 4);
+            // Üst: sevkiyat seçimi (sol) + istem ve buton (sağ); alt: analiz sonucu
+            var selectCard = Ui.Group("Analiz Edilecek Sevkiyat", grid, "bir satır seçin");
+            selectCard.Margin = new Padding(0, 0, 6, 0);
 
-            var resultBox = Ui.Group("Analiz Sonucu", _result);
-            table.Controls.Add(resultBox, 0, 5);
-            Controls.Add(table);
+            var promptPanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            var hint = Ui.Label("Gemini'ye gönderilecek istem. Sevkiyat bilgileri, müşteri adresinin hava durumu " +
+                                "ve rota trafiği isteme otomatik eklenir.", 9f, color: Ui.TextMuted);
+            hint.Dock = DockStyle.Top;
+            prompt.Dock = DockStyle.Fill;
+            prompt.Properties.Appearance.Font = new Font("Segoe UI", 10f);
+            prompt.Properties.Appearance.Options.UseFont = true;
+            var buttonRow = new Panel { Dock = DockStyle.Bottom, Height = 48, BackColor = Color.White };
+            _btnAnalyze.Location = new Point(0, 10);
+            _btnAnalyze.Width = 180;
+            buttonRow.Controls.Add(_btnAnalyze);
+            promptPanel.Controls.Add(prompt);
+            promptPanel.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 6, BackColor = Color.White });
+            promptPanel.Controls.Add(hint);
+            promptPanel.Controls.Add(buttonRow);
+            var promptCard = Ui.Group("Yapay Zeka İstemi", promptPanel);
+            promptCard.Margin = new Padding(6, 0, 0, 0);
+
+            var top = new TableLayoutPanel { Dock = DockStyle.Top, Height = 260, ColumnCount = 2, RowCount = 1, BackColor = Ui.PageBack };
+            top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
+            top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
+            top.Controls.Add(selectCard, 0, 0);
+            top.Controls.Add(promptCard, 1, 0);
+
+            _result.Properties.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+            var resultBox = Ui.Group("Analiz Sonucu", _result, "Google Gemini");
+            Controls.Add(resultBox);
+            Controls.Add(new Panel { Dock = DockStyle.Top, Height = 12, BackColor = Ui.PageBack });
+            Controls.Add(top);
         }
 
         protected override void Dispose(bool disposing)

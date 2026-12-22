@@ -26,10 +26,10 @@ namespace Lojistik.WinForms.Forms
         public static Color StatusColor(string durum) => durum switch
         {
             "Hazırlanıyor" or "Bekliyor" or "Planlandı" => Amber,
-            "Yolda" or "Sevkiyatta" => Primary,
+            "Yolda" or "Sevkiyatta" or "Info" => Primary,
             "Teslim Edildi" or "Uygun" => Green,
-            "Bakımda" => Amber,
-            "Tamirde" => Red,
+            "Bakımda" or "Warning" => Amber,
+            "Tamirde" or "Error" => Red,
             _ => Slate
         };
 
@@ -220,7 +220,7 @@ namespace Lojistik.WinForms.Forms
             // "Durum" hücresi renkli hap (rozet) olarak çizilir
             view.CustomDrawCell += (s, e) =>
             {
-                if (e.Column.FieldName != "Durum" || e.CellValue is not string durum || string.IsNullOrEmpty(durum)) return;
+                if ((e.Column.FieldName != "Durum" && e.Column.FieldName != "Seviye") || e.CellValue is not string durum || string.IsNullOrEmpty(durum)) return;
                 e.Appearance.DrawBackground(e.Cache, e.Bounds);
                 using var font = new Font("Segoe UI Semibold", 8.75f);
                 var size = e.Cache.CalcTextSize(durum, font);

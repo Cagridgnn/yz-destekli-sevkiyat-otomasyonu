@@ -321,8 +321,9 @@ namespace Lojistik.WinForms.Modules
             _grid.MainView = view;
             Ui.ReadOnlyList(view);
             view.OptionsView.ShowAutoFilterRow = true;
-            var colTarih = Ui.AddColumn(view, nameof(SystemLog.Tarih), "Tarih", 150, format: "dd.MM.yyyy HH:mm:ss");
-            Ui.AddColumn(view, nameof(SystemLog.KullaniciAdi), "Kullanıcı", 150);
+            var colTarih = Ui.AddColumn(view, nameof(SystemLog.Tarih), "Tarih", 175, format: "dd.MM.yyyy HH:mm:ss");
+            Ui.AddColumn(view, nameof(SystemLog.Seviye), "Seviye", 90);
+            Ui.AddColumn(view, nameof(SystemLog.KullaniciAdi), "Kullanıcı", 130);
             Ui.AddColumn(view, nameof(SystemLog.IslemTuru), "İşlem Türü", 110);
             Ui.AddColumn(view, nameof(SystemLog.Mesaj), "Açıklama", 600);
             colTarih.SortOrder = DevExpress.Data.ColumnSortOrder.Descending;

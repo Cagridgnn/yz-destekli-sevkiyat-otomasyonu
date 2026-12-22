@@ -84,6 +84,8 @@ namespace Lojistik.WinForms.Modules
             var status = new ComboBoxEdit { Bounds = new Rectangle(Inner, 270, w, 28), EditValue = arac.Durum };
             status.Properties.Items.AddRange(vm.StatusList);
             status.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
+            // Sayfa tekerlekle kaydırılırken imleç kutunun üstünden geçince durum değişip kaydedilmesin
+            status.Properties.AllowMouseWheel = false;
             status.EditValueChanged += (s, e) =>
             {
                 vm.ChangeStatus(arac, status.Text);
