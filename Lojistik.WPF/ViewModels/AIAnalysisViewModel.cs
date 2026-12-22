@@ -182,13 +182,29 @@ namespace Lojistik.WPF.ViewModels
             }
         }
 
+        // Gemini markdown döndürüyor; TextBox'ta okunaklı olsun diye düz metne ve • maddelerine çevrilir
         private string FormatGeminiOutput(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?<!^)(\*\*[^*]+\*\*)", "\r\n\r\n$1");
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?<!\n)\* ", "\r\n* ");
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"(\r\n){3,}", "\r\n\r\n");
-            return text.Trim();
+            var sb = new System.Text.StringBuilder();
+            foreach (var hamSatir in text.Replace("**", "").Replace("\r", "").Split('\n'))
+            {
+                string satir = hamSatir.Trim().TrimStart('#').Trim();
+                if (satir == "*" || satir == "-") continue;                 // içi boş madde işaretleri
+                if (satir.StartsWith("* ") || satir.StartsWith("- ")) satir = "• " + satir.Substring(2).Trim();
+                else satir = satir.TrimStart('*');                            // tek yıldızlı italik başlıklar
+                satir = satir.TrimEnd('*').Trim();
+                if (satir.StartsWith("• ") && satir.EndsWith(":")) satir = satir.Substring(2);  // maddeye konmuş başlık
+
+                if (satir.Length == 0)
+                {
+                    if (sb.Length > 0 && !sb.ToString().EndsWith("\r\n\r\n")) sb.Append("\r\n");
+                    continue;
+                }
+                if (satir.EndsWith(":") && sb.Length > 0 && !sb.ToString().EndsWith("\r\n\r\n")) sb.Append("\r\n");  // başlıktan önce boşluk
+                sb.Append(satir).Append("\r\n");
+            }
+            return sb.ToString().Trim();
         }
 
         public IMessageBoxService MessageBoxService => GetService<IMessageBoxService>();
