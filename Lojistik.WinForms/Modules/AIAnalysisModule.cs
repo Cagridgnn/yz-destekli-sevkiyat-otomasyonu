@@ -13,8 +13,15 @@ namespace Lojistik.WinForms.Modules
         private SimpleButton _btnAnalyze;
         private MemoEdit _result;
         private IOverlaySplashScreenHandle _overlay;
+        private GridView _view;
 
         public AIAnalysisModule(AIAnalysisViewModel vm) : base(vm) { }
+
+        // Grid ilk satırı odaklı açar ama bu ilk odak FocusedRowChanged olayını her zaman tetiklemez;
+        // satıra tıklanmadan "ANALİZ ET"e basılınca da görünen seçim ViewModel'e aktarılmış olsun.
+        public override void OnShown() => SyncSelection();
+
+        private void SyncSelection() => ViewModel.SelectedShipment = _view.GetFocusedRow() as Sevkiyat;
 
         protected override void BuildUi()
         {
@@ -29,13 +36,13 @@ namespace Lojistik.WinForms.Modules
             Ui.AddColumn(view, nameof(Sevkiyat.TahminiVaris), "Varış", format: "dd.MM.yyyy HH:mm");
             grid.DataSource = ViewModel.Shipments;
             view.FocusedRowChanged += (s, e) => ViewModel.SelectedShipment = view.GetFocusedRow() as Sevkiyat;
-            ViewModel.SelectedShipment = view.GetFocusedRow() as Sevkiyat;
+            _view = view;
 
             var prompt = new MemoEdit();
             prompt.DataBindings.Add("EditValue", ViewModel, nameof(ViewModel.Prompt), true, DataSourceUpdateMode.OnPropertyChanged);
 
             _btnAnalyze = Ui.AccentButton("ANALİZ ET", "svgimages/outlook inspired/salesanalysis.svg", 160, 36);
-            _btnAnalyze.Click += async (s, e) => await ViewModel.Analyze();
+            _btnAnalyze.Click += async (s, e) => { SyncSelection(); await ViewModel.Analyze(); };
 
             _result = new MemoEdit();
             _result.Properties.ReadOnly = true;
