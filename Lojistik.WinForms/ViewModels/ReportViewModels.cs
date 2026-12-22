@@ -56,12 +56,13 @@ namespace Lojistik.WinForms.ViewModels
             Notifications.Add($"Hoş geldin, {_currentUser.KullaniciAdi} ({_currentUser.Rol})");
             Notifications.Add("Sistem başarıyla başlatıldı.");
 
+            int? musaitArac = null;
             if (_currentUser.Rol != "Şoför")
             {
                 string aErr = aracService.Listele(out var araclar);
                 if (string.IsNullOrEmpty(aErr))
                 {
-                    int musaitArac = araclar.Count(a => a.Durum == "Uygun");
+                    musaitArac = araclar.Count(a => a.Durum == "Uygun");
                     Notifications.Add($"Şu an {musaitArac} adet müsait araç var.");
                 }
             }
@@ -69,8 +70,24 @@ namespace Lojistik.WinForms.ViewModels
             Notifications.Add(bekleyenler.Count > 0
                 ? $"Dikkat: {bekleyenler.Count} adet aktif/bekleyen işiniz var!"
                 : "Şu an bekleyen işiniz bulunmamaktadır.");
+
+            // 6. Özet kartları (şoför kendi işlerini, diğer roller tüm filoyu görür)
+            int Say(string durum) => filtrelenmisSevkiyatlar.Count(s => s.Durum == durum);
+            bool sofor = _currentUser.Rol == "Şoför";
+            Stats.Add(new StatItem(sofor ? "Toplam İşim" : "Toplam Sevkiyat", filtrelenmisSevkiyatlar.Count, null));
+            Stats.Add(new StatItem("Bekleyen", bekleyenler.Count, "Hazırlanıyor"));
+            Stats.Add(new StatItem("Yolda", Say("Yolda"), "Yolda"));
+            Stats.Add(sofor || musaitArac == null
+                ? new StatItem("Teslim Edildi", Say("Teslim Edildi"), "Teslim Edildi")
+                : new StatItem("Müsait Araç", musaitArac.Value, "Uygun"));
         }
+
+        /// <summary>Dashboard'un üstündeki özet kartları.</summary>
+        public List<StatItem> Stats { get; } = new();
     }
+
+    /// <summary>Özet kartı: başlık, sayı ve renk için ilgili durum (null: nötr).</summary>
+    public record StatItem(string Title, int Value, string Durum);
 
     public class StatisticsViewModel : ViewModelBase
     {

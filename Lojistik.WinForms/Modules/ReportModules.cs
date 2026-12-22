@@ -12,10 +12,11 @@ namespace Lojistik.WinForms.Modules
     /// <summary>Grafik oluşturma yardımcıları (Dashboard ve İstatistikler ortak kullanır).</summary>
     internal static class Charts
     {
-        public static ChartControl Pie(string title, List<ChartData> data)
+        /// <summary>Durum dağılımı: ortasında toplamı yazan halka grafik, dilimler durum renginde.</summary>
+        public static ChartControl Pie(List<ChartData> data)
         {
-            var chart = new ChartControl { Dock = DockStyle.Fill };
-            var series = new Series("Durum", ViewType.Pie)
+            var chart = NewChart();
+            var series = new Series("Durum", ViewType.Doughnut)
             {
                 DataSource = data,
                 ArgumentDataMember = nameof(ChartData.Argument)
@@ -23,16 +24,40 @@ namespace Lojistik.WinForms.Modules
             series.ValueDataMembers.AddRange(nameof(ChartData.Value));
             series.Label.TextPattern = "{A}: {V}";
             ((PieSeriesLabel)series.Label).Position = PieSeriesLabelPosition.TwoColumns;
-            series.LegendTextPattern = "{A}";
+            series.LegendTextPattern = "{A} ({V})";
+            var view = (DoughnutSeriesView)series.View;
+            view.HoleRadiusPercent = 62;
+            view.TotalLabel.Visible = true;
+            view.TotalLabel.TextPattern = "Toplam\n{TV}";
+            view.TotalLabel.Font = new Font("Segoe UI Semibold", 12f);
             chart.Series.Add(series);
-            chart.Titles.Add(new ChartTitle { Text = title, Font = new Font("Segoe UI", 12f) });
             chart.Legend.Visibility = DevExpress.Utils.DefaultBoolean.True;
+            chart.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Right;
+            chart.Legend.AlignmentVertical = LegendAlignmentVertical.Center;
+            chart.Legend.Border.Visibility = DevExpress.Utils.DefaultBoolean.False;
+            chart.Legend.Font = new Font("Segoe UI", 9.75f);
+
+            // Her durum uygulamanın her yerinde aynı renkte görünsün
+            chart.CustomDrawSeriesPoint += (s, e) =>
+            {
+                var color = Ui.StatusColor(e.SeriesPoint.Argument);
+                e.SeriesDrawOptions.Color = color;
+                e.LegendDrawOptions.Color = color;
+                if (e.SeriesDrawOptions is PieDrawOptions pie) pie.FillStyle.FillMode = DevExpress.XtraCharts.FillMode.Solid;
+            };
             return chart;
         }
 
-        public static ChartControl Bar(string title, List<ChartData> data, string seriesName)
+        private static ChartControl NewChart()
         {
             var chart = new ChartControl { Dock = DockStyle.Fill };
+            chart.BorderOptions.Visibility = DevExpress.Utils.DefaultBoolean.False;
+            return chart;
+        }
+
+        public static ChartControl Bar(List<ChartData> data, string seriesName)
+        {
+            var chart = NewChart();
             var series = new Series(seriesName, ViewType.Bar)
             {
                 DataSource = data,
@@ -41,8 +66,12 @@ namespace Lojistik.WinForms.Modules
             series.ValueDataMembers.AddRange(nameof(ChartData.Value));
             series.LabelsVisibility = DevExpress.Utils.DefaultBoolean.True;
             series.ArgumentScaleType = ScaleType.Qualitative;
+            var bar = (BarSeriesView)series.View;
+            bar.Color = Ui.Primary;
+            bar.FillStyle.FillMode = DevExpress.XtraCharts.FillMode.Solid;
+            bar.BarWidth = 0.5;
+            bar.Border.Visibility = DevExpress.Utils.DefaultBoolean.False;
             chart.Series.Add(series);
-            chart.Titles.Add(new ChartTitle { Text = title, Font = new Font("Segoe UI", 12f) });
             chart.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
             if (chart.Diagram is XYDiagram d)
             {
@@ -63,17 +92,31 @@ namespace Lojistik.WinForms.Modules
 
         protected override void BuildUi()
         {
-            // Üst: grafik + bildirimler; alt: bekleyen/aktif sevkiyatlar
-            var top = new TableLayoutPanel { Dock = DockStyle.Top, Height = 320, ColumnCount = 2, RowCount = 1 };
-            top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
+            // En üst: özet kartları; orta: grafik + bildirimler; alt: bekleyen/aktif sevkiyatlar
+            var stats = new TableLayoutPanel { Dock = DockStyle.Top, Height = 92, ColumnCount = ViewModel.Stats.Count, RowCount = 1 };
+            for (int i = 0; i < ViewModel.Stats.Count; i++)
+            {
+                stats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / ViewModel.Stats.Count));
+                var s = ViewModel.Stats[i];
+                var card = new StatCard(s.Title, s.Value.ToString(), s.Durum == null ? Ui.Slate : Ui.StatusColor(s.Durum))
+                {
+                    Dock = DockStyle.Fill,
+                    Margin = new Padding(i == 0 ? 0 : 6, 0, i == ViewModel.Stats.Count - 1 ? 0 : 6, 0)
+                };
+                stats.Controls.Add(card, i, 0);
+            }
 
-            top.Controls.Add(Ui.Group("Sevkiyat Durumları", Charts.Pie("Sevkiyat Durum Dağılımı", ViewModel.ChartData)), 0, 0);
+            var top = new TableLayoutPanel { Dock = DockStyle.Top, Height = 300, ColumnCount = 2, RowCount = 1 };
+            top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 340));
+
+            top.Controls.Add(Ui.Group("Sevkiyat Durumları", Charts.Pie(ViewModel.ChartData)), 0, 0);
 
             var list = new ListBoxControl { BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
-            list.Items.AddRange(ViewModel.Notifications.ToArray());
+            list.Items.AddRange(ViewModel.Notifications.Select(n => "•  " + n).ToArray());
             list.Appearance.Font = new Font("Segoe UI", 10f);
-            list.ItemHeight = 28;
+            list.ItemHeight = 32;
+            list.Padding = new Padding(6, 4, 4, 4);
             top.Controls.Add(Ui.Group("Sistem Bildirimleri", list), 1, 0);
 
             var grid = new GridControl();
@@ -89,8 +132,10 @@ namespace Lojistik.WinForms.Modules
 
             var bottom = Ui.Group("Bekleyen / Aktif Sevkiyatlar", grid);
             Controls.Add(bottom);
-            Controls.Add(new Panel { Dock = DockStyle.Top, Height = 8 });
+            Controls.Add(new Panel { Dock = DockStyle.Top, Height = 10 });
             Controls.Add(top);
+            Controls.Add(new Panel { Dock = DockStyle.Top, Height = 12 });
+            Controls.Add(stats);
         }
     }
 
@@ -103,8 +148,8 @@ namespace Lojistik.WinForms.Modules
             var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            table.Controls.Add(Ui.Group("Sevkiyat Durum Dağılımı", Charts.Pie("Sevkiyat Durumları", ViewModel.StatusData)), 0, 0);
-            table.Controls.Add(Ui.Group("Araç Başına Sevkiyat", Charts.Bar("Araç Performansı", ViewModel.VehicleData, "Sevkiyat")), 1, 0);
+            table.Controls.Add(Ui.Group("Sevkiyat Durum Dağılımı", Charts.Pie(ViewModel.StatusData)), 0, 0);
+            table.Controls.Add(Ui.Group("Araç Başına Sevkiyat", Charts.Bar(ViewModel.VehicleData, "Sevkiyat")), 1, 0);
             Controls.Add(table);
         }
     }
