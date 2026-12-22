@@ -95,11 +95,18 @@ namespace Lojistik.Service
                 if (doc.RootElement.TryGetProperty("candidates", out JsonElement candidates) && candidates.GetArrayLength() > 0)
                 {
                     var firstCandidate = candidates[0];
-                    if (firstCandidate.TryGetProperty("content", out JsonElement contentElem) && 
-                        contentElem.TryGetProperty("parts", out JsonElement parts) && 
-                        parts.GetArrayLength() > 0)
+                    if (firstCandidate.TryGetProperty("content", out JsonElement contentElem) &&
+                        contentElem.TryGetProperty("parts", out JsonElement parts))
                     {
-                        return parts[0].GetProperty("text").GetString();
+                        // Yeni modeller cevabı birden fazla parçaya bölüyor; "thought" parçaları modelin iç notları, alınmaz
+                        var sb = new StringBuilder();
+                        foreach (var part in parts.EnumerateArray())
+                        {
+                            bool dusunce = part.TryGetProperty("thought", out var t) && t.ValueKind == JsonValueKind.True;
+                            if (!dusunce && part.TryGetProperty("text", out var metin))
+                                sb.Append(metin.GetString());
+                        }
+                        if (sb.Length > 0) return sb.ToString();
                     }
                 }
             }
