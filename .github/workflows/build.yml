@@ -3,7 +3,7 @@ name: Derle ve Setup Oluştur
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**/*.md']
+    paths-ignore: ['docs/**', '**/*.md', 'calistir.bat']
     tags: ['v*']
   workflow_dispatch:
 
