@@ -2,6 +2,12 @@
 
 Sevkiyat planlama, filo yönetimi ve raporlamayı tek yerde toplayan, Google Gemini ile operasyon verilerini yorumlayan bir C# / Windows Forms masaüstü uygulaması. Fırat Üniversitesi YMH219 Nesne Tabanlı Programlama dersi dönem projesidir.
 
+## Proje raporu
+
+- [Rapor (PDF)](docs/rapor/Rapor-onizleme.pdf)
+- [Rapor (Word)](docs/rapor/Rapor.docx)
+- [UML ve ER diyagramları](docs/diyagramlar)
+
 ## Özellikler
 
 - **Giriş / Kayıt:** Admin, Operatör ve Şoför rolleri; menü role göre açılır (Sistem Logları yalnızca Admin'de, şoför yalnızca kendi işlerini görür).
