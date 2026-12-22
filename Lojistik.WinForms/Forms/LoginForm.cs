@@ -9,8 +9,8 @@ namespace Lojistik.WinForms.Forms
 
         public Kullanici GirisYapanKullanici { get; private set; }
 
-        public LoginForm() : base("Lojistik Otomasyonu - Giriş", "Hesabınıza giriş yapın",
-            "Kullanıcı adınızı giriniz", "Şifrenizi giriniz")
+        public LoginForm() : base("Lojistik Otomasyonu - Giriş", "Devam etmek için hesabınıza giriş yapın.",
+            "Kullanıcı adınızı giriniz", "Şifrenizi giriniz", "Tekrar hoş geldiniz")
         {
             CmbRole.Properties.Items.AddRange(_vm.Roles);
             Bind(TxtUser, "EditValue", _vm, nameof(_vm.UserName));
@@ -51,15 +51,15 @@ namespace Lojistik.WinForms.Forms
     {
         private readonly RegisterViewModel _vm = new();
 
-        public RegisterForm() : base("Lojistik Otomasyonu - Kayıt Ol", "Yeni hesap oluşturun",
-            "Kullanıcı adınızı belirleyin", "Güçlü bir şifre giriniz")
+        public RegisterForm() : base("Lojistik Otomasyonu - Kayıt Ol", "Birkaç bilgiyle hemen başlayın.",
+            "Kullanıcı adınızı belirleyin", "Güçlü bir şifre giriniz", "Hesap oluşturun")
         {
             CmbRole.Properties.Items.AddRange(_vm.Roles);
             Bind(TxtUser, "EditValue", _vm, nameof(_vm.Username));
             Bind(TxtPassword, "EditValue", _vm, nameof(_vm.Password));
             Bind(CmbRole, "EditValue", _vm, nameof(_vm.SelectedRole));
 
-            var btnRegister = Ui.PrimaryButton("KAYIT OL");
+            var btnRegister = Ui.PrimaryButton("Kayıt Ol");
             Ui.AddControl(FormLayout.Root, btnRegister, 45);
             btnRegister.Click += (s, e) => { if (_vm.Register()) Close(); };
 
