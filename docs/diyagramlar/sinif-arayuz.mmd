@@ -1,0 +1,102 @@
+classDiagram
+    direction LR
+    class IAracService { <<interface>> }
+    class ISevkiyatService { <<interface>> }
+    class IMusteriService { <<interface>> }
+    class ISoforService { <<interface>> }
+    class IAuthService { <<interface>> }
+    class IGeminiService { <<interface>> }
+    class IDialogService {
+        <<interface>>
+        +Info(string, string)
+        +Warning(string, string)
+        +Error(string, string)
+        +Confirm(string, string) bool
+    }
+    class XtraDialogService
+    IDialogService <|.. XtraDialogService
+
+    class ViewModelBase {
+        <<abstract>>
+        +Dialog IDialogService
+        +PropertyChanged
+        #SetProperty(ref T, T) bool
+    }
+    ViewModelBase --> IDialogService
+    class LoginViewModel { +Login() Kullanici }
+    class MainViewModel {
+        +Modules List~ModuleViewModel~
+        +CreateContent(ModuleViewModel) object
+        +Logout() bool
+    }
+    class AddShipmentViewModel { +Save() bool }
+    class KanbanViewModel { +UpdateStatus(Sevkiyat, string) bool }
+    class AIAnalysisViewModel { +Analyze() Task }
+    class VehicleManagementViewModel
+    ViewModelBase <|-- LoginViewModel
+    ViewModelBase <|-- MainViewModel
+    ViewModelBase <|-- AddShipmentViewModel
+    ViewModelBase <|-- KanbanViewModel
+    ViewModelBase <|-- AIAnalysisViewModel
+    ViewModelBase <|-- VehicleManagementViewModel
+    class CrudViewModelBase~T~ {
+        <<abstract>>
+        +Items BindingList~T~
+        +SelectedItem T
+        +Load()
+        +ValidateRow(T, bool) string
+        +Delete()
+        #Listele(out List~T~)* string
+        #Ekle(T)* string
+        #Guncelle(T)* string
+        #Sil(T)* string
+        #Dogrula(T)* string
+    }
+    class MusteriYonetimiViewModel
+    class SoforYonetimiViewModel
+    class AracFormViewModel { +Save() bool }
+    ViewModelBase <|-- CrudViewModelBase~T~
+    CrudViewModelBase~T~ <|-- MusteriYonetimiViewModel : T = Musteri
+    CrudViewModelBase~T~ <|-- SoforYonetimiViewModel : T = Sofor
+    ViewModelBase <|-- AracFormViewModel
+    MusteriYonetimiViewModel --> IMusteriService
+    SoforYonetimiViewModel --> ISoforService
+    AracFormViewModel --> IAracService
+    LoginViewModel --> IAuthService
+    AddShipmentViewModel --> ISevkiyatService
+    KanbanViewModel --> ISevkiyatService
+    AIAnalysisViewModel --> IGeminiService
+    VehicleManagementViewModel --> IAracService
+
+    class IModuleView {
+        <<interface>>
+        +OnShown()
+    }
+    class ModuleBase~TViewModel~ {
+        <<abstract>>
+        #ViewModel TViewModel
+        #BuildUi()*
+    }
+    class CrudModuleBase~T~ {
+        <<abstract>>
+        #GroupTitle* string
+        #ConfigureColumns(GridView)*
+    }
+    class MusteriYonetimiModule
+    class SoforYonetimiModule
+    class KanbanModule
+    class ModuleFactory {
+        <<static>>
+        +Create(object)$ Control
+    }
+    IModuleView <|.. ModuleBase~TViewModel~
+    ModuleBase~TViewModel~ <|-- CrudModuleBase~T~ : TViewModel = CrudViewModelBase~T~
+    CrudModuleBase~T~ <|-- MusteriYonetimiModule : T = Musteri
+    CrudModuleBase~T~ <|-- SoforYonetimiModule : T = Sofor
+    ModuleBase~TViewModel~ <|-- KanbanModule : TViewModel = KanbanViewModel
+    CrudModuleBase~T~ --> CrudViewModelBase~T~
+    KanbanModule --> KanbanViewModel
+    ModuleFactory ..> ModuleBase~TViewModel~
+    class MainForm
+    MainForm --> MainViewModel
+    MainForm ..> ModuleFactory
