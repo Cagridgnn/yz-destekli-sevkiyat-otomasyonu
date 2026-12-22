@@ -26,9 +26,9 @@
         <dxlc:LayoutItem Label="Durum:" LabelPosition="Top">
             <dxe:ComboBoxEdit ItemsSource="{Binding StatusList}" EditValue="{Binding Durum, UpdateSourceTrigger=PropertyChanged}" IsTextEditable="False"/>
         </dxlc:LayoutItem>
-        <dxlc:LayoutGroup Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-            <dx:SimpleButton Content="KAYDET" Command="{Binding SaveCommand}" Width="100" Margin="0,0,10,0"/>
-            <dx:SimpleButton Content="İptal" Command="{Binding CancelCommand}" Width="100"/>
+        <dxlc:LayoutGroup Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,0,0">
+            <dx:SimpleButton Content="KAYDET" Command="{Binding SaveCommand}" Width="100" Height="32" Margin="0,0,10,0"/>
+            <dx:SimpleButton Content="İptal" Command="{Binding CancelCommand}" Width="100" Height="32"/>
         </dxlc:LayoutGroup>
     </dxlc:LayoutControl>
 </dx:ThemedWindow>

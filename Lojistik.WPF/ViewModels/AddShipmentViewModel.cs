@@ -98,6 +98,17 @@ namespace Lojistik.WPF.ViewModels
                 MessageBoxService.ShowMessage("Tahmini varış, çıkış tarihinden önce olamaz.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
                 return;
             }
+            // Teslim edilmiş bir kaydın düzeltilmesine izin ver; yeni/aktif sevkiyatta araç ve şoför uygun olmalı
+            if (Status != "Teslim Edildi" && (SelectedVehicle.Durum == "Tamirde" || SelectedVehicle.Durum == "Bakımda"))
+            {
+                MessageBoxService.ShowMessage($"{SelectedVehicle.Plaka} plakalı araç şu an {SelectedVehicle.Durum.ToLower()}, başka bir araç seçin.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
+                return;
+            }
+            if (Status != "Teslim Edildi" && !SelectedDriver.AktifMi)
+            {
+                MessageBoxService.ShowMessage($"{SelectedDriver.AdSoyad} pasif durumda, aktif bir şoför seçin.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
+                return;
+            }
             if (CargoAmount > SelectedVehicle.KapasiteKg)
             {
                 MessageBoxService.ShowMessage($"Yük miktarı aracın kapasitesini ({SelectedVehicle.KapasiteKg} kg) aşıyor.", "Uyarı", MessageButton.OK, MessageIcon.Warning);
