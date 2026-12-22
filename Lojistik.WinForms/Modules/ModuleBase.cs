@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using Lojistik.WinForms.Forms;
 using Lojistik.WinForms.ViewModels;
 
 namespace Lojistik.WinForms.Modules
@@ -20,7 +21,9 @@ namespace Lojistik.WinForms.Modules
         {
             ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
             Dock = DockStyle.Fill;
-            Padding = new Padding(10);
+            Padding = new Padding(12);
+            Appearance.BackColor = Ui.PageBack; // beyaz kutular gri zeminde öne çıksın
+            Appearance.Options.UseBackColor = true;
             BuildUi();
         }
 

@@ -13,6 +13,32 @@ namespace Lojistik.WinForms.Forms
     {
         public static readonly Color Primary = Color.FromArgb(37, 99, 235);   // #2563EB (WPF sürümündeki buton rengi)
         public static readonly Color PageBack = Color.FromArgb(240, 242, 245); // #F0F2F5
+        public static readonly Color TextMuted = Color.FromArgb(100, 116, 139); // slate-500
+        public static readonly Color Border = Color.FromArgb(226, 232, 240);    // slate-200
+
+        // Durum renkleri: sevkiyat ve araç durumları ekranlarda hep aynı renkle gösterilir
+        public static readonly Color Amber = Color.FromArgb(217, 119, 6);
+        public static readonly Color Green = Color.FromArgb(22, 163, 74);
+        public static readonly Color Red = Color.FromArgb(220, 38, 38);
+        public static readonly Color Slate = Color.FromArgb(100, 116, 139);
+
+        /// <summary>Sevkiyat veya araç durumunun rengi.</summary>
+        public static Color StatusColor(string durum) => durum switch
+        {
+            "Hazırlanıyor" or "Bekliyor" or "Planlandı" => Amber,
+            "Yolda" or "Sevkiyatta" => Primary,
+            "Teslim Edildi" or "Uygun" => Green,
+            "Bakımda" => Amber,
+            "Tamirde" => Red,
+            _ => Slate
+        };
+
+        /// <summary>Durum renginin çok açık tonu (rozet ve sütun arka planları için).</summary>
+        public static Color StatusTint(string durum)
+        {
+            var c = StatusColor(durum);
+            return Color.FromArgb(255, c.R + (255 - c.R) * 88 / 100, c.G + (255 - c.G) * 88 / 100, c.B + (255 - c.B) * 88 / 100);
+        }
 
         /// <summary>DevExpress'in yerleşik SVG ikon kütüphanesinden resim (ör. "svgimages/icon builder/actions_add.svg").</summary>
         public static SvgImage Svg(string path)
@@ -30,6 +56,39 @@ namespace Lojistik.WinForms.Forms
                 b.ImageOptions.SvgImageSize = new Size(16, 16);
             }
             return b;
+        }
+
+        /// <summary>Ekranın ana eylemi için mavi buton (ör. "Yeni Sevkiyat Ekle").</summary>
+        public static SimpleButton AccentButton(string text, string svgPath = null, int width = 160, int height = 34)
+        {
+            var b = PrimaryButton(text, height);
+            b.Width = width;
+            b.Appearance.Font = new Font("Segoe UI Semibold", 9.75f);
+            if (svgPath != null) b.ImageOptions.Image = WhiteIcon(svgPath, 16); // mavi zeminde beyaz ikon
+            return b;
+        }
+
+        /// <summary>SVG ikonu verilen boyutta çizip tüm renklerini beyaza çevirir (saydamlık korunur).</summary>
+        public static Image WhiteIcon(string svgPath, int size)
+        {
+            var svg = Svg(svgPath);
+            if (svg == null) return null;
+            using var rendered = svg.Render(null, size / svg.Width);
+            if (rendered == null) return null;
+            var white = new Bitmap(rendered.Width, rendered.Height);
+            var matrix = new System.Drawing.Imaging.ColorMatrix(new[]
+            {
+                new float[] { 0, 0, 0, 0, 0 },
+                new float[] { 0, 0, 0, 0, 0 },
+                new float[] { 0, 0, 0, 0, 0 },
+                new float[] { 0, 0, 0, 1, 0 },
+                new float[] { 1, 1, 1, 0, 1 }
+            });
+            using var attrs = new System.Drawing.Imaging.ImageAttributes();
+            attrs.SetColorMatrix(matrix);
+            using (var g = Graphics.FromImage(white))
+                g.DrawImage(rendered, new Rectangle(0, 0, white.Width, white.Height), 0, 0, rendered.Width, rendered.Height, GraphicsUnit.Pixel, attrs);
+            return white;
         }
 
         public static SimpleButton PrimaryButton(string text, int height = 45)
@@ -133,11 +192,47 @@ namespace Lojistik.WinForms.Forms
             view.OptionsSelection.EnableAppearanceFocusedCell = false;
             view.FocusRectStyle = DrawFocusRectStyle.RowFullFocus;
             view.OptionsView.ShowIndicator = false;
+            StyleGrid(view);
+        }
+
+        /// <summary>
+        /// Tüm tablolar için ortak görünüm: daha yüksek satırlar, belirgin başlık, zebra satırlar,
+        /// "Durum" kolonunda renkli kalın yazı ve boş listede "Kayıt bulunamadı" mesajı.
+        /// </summary>
+        public static void StyleGrid(GridView view)
+        {
+            view.RowHeight = 30;
+            view.ColumnPanelRowHeight = 34;
+            view.Appearance.HeaderPanel.Font = new Font("Segoe UI Semibold", 9.75f);
+            view.Appearance.HeaderPanel.ForeColor = TextMuted;
+            view.Appearance.HeaderPanel.Options.UseFont = true;
+            view.Appearance.HeaderPanel.Options.UseForeColor = true;
+            view.OptionsView.EnableAppearanceEvenRow = true;
+            view.Appearance.EvenRow.BackColor = Color.FromArgb(248, 250, 252);
+            view.Appearance.EvenRow.Options.UseBackColor = true;
+            view.OptionsView.ShowVerticalLines = DefaultBoolean.False;
+
+            view.RowCellStyle += (s, e) =>
+            {
+                if (e.Column.FieldName != "Durum" || e.CellValue is not string durum) return;
+                e.Appearance.ForeColor = StatusColor(durum);
+                e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
+            };
+
+            view.CustomDrawEmptyForeground += (s, e) =>
+            {
+                if (view.RowCount > 0) return;
+                using var font = new Font("Segoe UI", 10.5f);
+                e.Cache.DrawString("Kayıt bulunamadı", font, new SolidBrush(TextMuted), e.Bounds,
+                    new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
+            };
         }
 
         public static GroupControl Group(string caption, Control content)
         {
             var g = new GroupControl { Text = caption, Dock = DockStyle.Fill };
+            g.AppearanceCaption.Font = new Font("Segoe UI Semibold", 10.5f);
+            g.AppearanceCaption.Options.UseFont = true;
             content.Dock = DockStyle.Fill;
             g.Controls.Add(content);
             return g;

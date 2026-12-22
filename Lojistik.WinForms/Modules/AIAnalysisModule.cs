@@ -34,7 +34,7 @@ namespace Lojistik.WinForms.Modules
             var prompt = new MemoEdit();
             prompt.DataBindings.Add("EditValue", ViewModel, nameof(ViewModel.Prompt), true, DataSourceUpdateMode.OnPropertyChanged);
 
-            _btnAnalyze = Ui.Button("ANALİZ ET", "svgimages/outlook inspired/salesanalysis.svg", 160, 36);
+            _btnAnalyze = Ui.AccentButton("ANALİZ ET", "svgimages/outlook inspired/salesanalysis.svg", 160, 36);
             _btnAnalyze.Click += async (s, e) => await ViewModel.Analyze();
 
             _result = new MemoEdit();

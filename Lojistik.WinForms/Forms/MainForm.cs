@@ -17,6 +17,7 @@ namespace Lojistik.WinForms.Forms
         private readonly AccordionControl _menu = new();
         private readonly PanelControl _content = new();
         private readonly LabelControl _header = new();
+        private readonly Panel _headerBar = new();
         private AccordionControlElement _lastSelected;
 
         /// <summary>Kullanıcı "Çıkış Yap" dediyse true; Program giriş ekranına döner.</summary>
@@ -34,13 +35,35 @@ namespace Lojistik.WinForms.Forms
 
             _content.Dock = DockStyle.Fill;
             _content.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+            _content.Appearance.BackColor = Ui.PageBack;
+            _content.Appearance.Options.UseBackColor = true;
 
-            _header.Dock = DockStyle.Top;
+            // Üst çubuk: solda ekran adı, sağda oturumdaki kullanıcı
+            _headerBar.Dock = DockStyle.Top;
+            _headerBar.Height = 56;
+            _headerBar.BackColor = Ui.PageBack;
+            _headerBar.Padding = new Padding(14, 8, 18, 0);
+
+            _header.Dock = DockStyle.Fill;
             _header.AutoSizeMode = LabelAutoSizeMode.None;
-            _header.Height = 44;
-            _header.Padding = new Padding(14, 0, 0, 0);
-            _header.Appearance.Font = new Font("Segoe UI Semibold", 14f);
+            _header.Appearance.Font = new Font("Segoe UI Semibold", 15f);
+            _header.Appearance.ForeColor = Color.FromArgb(15, 23, 42);
             _header.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+
+            var userChip = new LabelControl
+            {
+                Dock = DockStyle.Right,
+                AutoSizeMode = LabelAutoSizeMode.Horizontal,
+                Text = $"{user.KullaniciAdi}  ·  {user.Rol}",
+                ImageAlignToText = DevExpress.XtraEditors.ImageAlignToText.LeftCenter,
+                Padding = new Padding(0, 6, 0, 0)
+            };
+            userChip.Appearance.Font = new Font("Segoe UI", 10f);
+            userChip.Appearance.ForeColor = Ui.TextMuted;
+            userChip.ImageOptions.SvgImage = Ui.Svg("svgimages/business objects/bo_user.svg");
+            userChip.ImageOptions.SvgImageSize = new Size(20, 20);
+            _headerBar.Controls.Add(_header);
+            _headerBar.Controls.Add(userChip);
 
             _menu.Dock = DockStyle.Left;
             _menu.Width = 240;
@@ -63,7 +86,7 @@ namespace Lojistik.WinForms.Forms
             }
 
             Controls.Add(_content);
-            Controls.Add(_header);
+            Controls.Add(_headerBar);
             Controls.Add(_menu);
 
             // İlk açılışta Dashboard seçilsin

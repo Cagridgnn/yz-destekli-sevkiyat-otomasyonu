@@ -41,6 +41,7 @@ namespace Lojistik.WinForms.Modules
             View.OptionsView.ShowGroupPanel = false;
             View.OptionsBehavior.Editable = true;
             View.OptionsView.ColumnAutoWidth = true;
+            Ui.StyleGrid(View);
             View.NewItemRowText = "Yeni kayıt eklemek için buraya tıklayın";
             ConfigureColumns(View);
 
