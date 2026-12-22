@@ -11,7 +11,17 @@ namespace Lojistik.Service
     {
         private string _apiKey;
         private readonly HttpClient _httpClient;
-        private const string ApiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+        // Google eski modelleri zamanla kapatıyor; model adı .env'deki GEMINI_MODEL ile değiştirilebilir
+        private const string VarsayilanModel = "gemini-3.5-flash-lite";
+        private static string ApiUrl
+        {
+            get
+            {
+                string model = Environment.GetEnvironmentVariable("GEMINI_MODEL");
+                if (string.IsNullOrWhiteSpace(model)) model = VarsayilanModel;
+                return $"https://generativelanguage.googleapis.com/v1beta/models/{model.Trim()}:generateContent";
+            }
+        }
 
         public SGemini()
         {

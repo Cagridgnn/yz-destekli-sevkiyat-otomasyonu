@@ -21,7 +21,7 @@ Sevkiyat planlama, filo yönetimi ve raporlamayı tek yerde toplayan, Google Gem
 | Arayüz | WPF (MVVM) + DevExpress WPF 25.1.3 |
 | Veritabanı | SQL Server (Express) |
 | ORM | Entity Framework Core 8 |
-| Yapay zeka | Google Gemini API (`gemini-2.5-flash`, HttpClient ile) |
+| Yapay zeka | Google Gemini API (`gemini-3.5-flash-lite`, HttpClient ile; `.env`de `GEMINI_MODEL` ile değiştirilebilir) |
 | Diğer | DotNetEnv (`.env` ile gizli bilgi yönetimi) |
 
 ## Proje yapısı
